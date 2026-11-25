@@ -5,6 +5,8 @@ No model calls; all data is in-memory fixtures.
 
 from __future__ import annotations
 
+import pytest
+
 from pipeline.merge import build_map, build_stations_by_id
 from pipeline.validate import assert_valid_map
 
@@ -826,3 +828,23 @@ def test_overflow_dropped_when_all_hosts_full():
     assert dropped[0] == "Overflow Task"
     assert len(absorbed) == 0
     assert_valid_map(map_data)
+
+
+@pytest.mark.parametrize(
+    ("label", "name", "expected"),
+    [
+        ("Account and Set", "Activate Account and Set Up Two-Factor Authentication", "Two-Factor"),
+        ("Designers: Request", "Designers: Request Figma Seat", "Figma Seat"),
+        (None, "Sales: Get CRM Account Provisioned", "CRM Account"),
+        (None, "Collect Laptop and Verify Username", "Laptop"),
+        (
+            "GitHub Access",
+            "Request GitHub Access and Set Up Development Environment",
+            "GitHub Access",
+        ),
+    ],
+)
+def test_make_label_cleans_role_prefixes_and_joined_tasks(label, name, expected):
+    from pipeline.merge import make_label
+
+    assert make_label(label, name) == expected

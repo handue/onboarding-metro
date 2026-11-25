@@ -78,9 +78,12 @@ _MAX_TASKS = 8
 
 _LEADING_VERBS = re.compile(
     r"^(complete|set up|setup|request|attend|read|sign|review|submit|enroll in|join|meet|book"
-    r"|schedule|follow|understand|use|collect|activate|install|connect to|provision|return)\s+",
+    r"|schedule|follow|understand|use|collect|activate|install|connect to|provision|return"
+    r"|get|configure)\s+",
     re.IGNORECASE,
 )
+_ROLE_PREFIX = re.compile(r"^(engineers?|designers?|sales)\s*:\s*", re.IGNORECASE)
+_GENERIC_NOUNS = {"account", "accounts", "access", "software", "tools", "setup"}
 _PARENS = re.compile(r"\s*\([^)]*\)")
 
 
@@ -102,12 +105,23 @@ def make_label(label: str | None, name: str) -> str:
     """
     if label is not None:
         stripped = label.strip()
-        if stripped and len(stripped) <= 22:
+        # A role prefix ("Designers: Request") or a cut-off clause ("Account and Set")
+        # makes a poor sign, so those labels are rebuilt from the name instead.
+        if stripped and len(stripped) <= 22 and ":" not in stripped and " and " not in stripped:
             return stripped[0].upper() + stripped[1:]
 
     # Derive from name
     text = _PARENS.sub("", name).strip()
+    text = _ROLE_PREFIX.sub("", text).strip()
     text = _LEADING_VERBS.sub("", text).strip()
+    # Two tasks joined by "and": keep the first, unless it is only a generic word
+    # ("Account and Set Up Two-Factor Authentication" -> "Two-Factor").
+    if " and " in text:
+        first, rest = text.split(" and ", 1)
+        if len(first.split()) == 1 and first.lower() in _GENERIC_NOUNS:
+            text = _LEADING_VERBS.sub("", rest.strip()).strip()
+        else:
+            text = first.strip()
     words = text.split()
     # Drop leftover joiners at the start ("and Set Up Laptop" -> "Laptop").
     while words and (words[0].lower() in _LEAD_FILLERS or " ".join(words[:2]).lower() == "set up"):

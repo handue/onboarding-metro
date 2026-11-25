@@ -65,11 +65,11 @@ The five sample documents describe a fictional company, Northwind Labs. They com
 | Measure | Result |
 |---|---|
 | Expected tasks that appear on the map | **17 of 18** |
-| Planted conflicts caught | **3 of 3** (4 flagged, 3 correct) |
-| Quotes verified against the cited page (every sentence ≥ 90% match) | 30 of 42 |
-| Stations flagged for human review | 6 |
+| Planted conflicts caught | **2 of 3** (4 flagged, 2 correct; the leave-notice conflict is missed) |
+| Quotes verified against the cited page (≥ 90% match) | 31 of 34 |
+| Stations flagged for human review | 0 stations (2 tasks were flagged while reading) |
 
-*Model: `granite3.3:8b` through Ollama, run on 2026-11-24.* A quote often joins two or three sentences of the same page, so each sentence is checked on its own, and the app shows the page's own words (joined by "…") instead of the model's copy. Quotes that add words not on the page stay flagged. Uploaded company documents have no answer key, so they are never scored. The app shows the flagged items and the sources instead.
+*Model: `granite3.3:8b` through Ollama with a fixed seed, three runs on 2026-11-24 with identical results.* The prompt asks Granite to copy one sentence or list item exactly, without words from headings; each quote is then checked against its page, and the app shows the page's own words (joined by "…" when a quote spans several sentences) instead of the model's copy. Quotes that add words not on the page stay flagged. Uploaded company documents have no answer key, so they are never scored. The app shows the flagged items and the sources instead.
 
 ---
 
@@ -136,7 +136,7 @@ On the first screen, choose **Use sample documents** or **Upload your PDFs** (up
 ## Tests
 
 ```bash
-backend/.venv/bin/pytest backend/          # 173 tests
+backend/.venv/bin/pytest backend/          # 180 tests
 backend/.venv/bin/ruff check backend/
 (cd frontend && npx vitest run)            # 53 tests
 (cd frontend && npm run lint && npm run build)

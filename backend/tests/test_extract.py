@@ -436,3 +436,32 @@ def test_stitched_quote_replaced_by_source_text(
     # quote is the page's own words, not the model's stitched version
     assert "\u2026" in station["quote"], "Expected page words joined with ' … '"
     assert station["quote"] != stitched_quote, "quote should be replaced with page source text"
+
+
+# ---------------------------------------------------------------------------
+# 11. Prompt quote rule forbids heading words
+# ---------------------------------------------------------------------------
+
+
+def test_prompt_quote_rule_forbids_heading_words() -> None:
+    """_build_prompt contains 'list item', 'heading', and the badge example quote."""
+    from pipeline.extract import _build_prompt
+
+    prompt = _build_prompt("Document: x.pdf")
+    assert "list item" in prompt, "prompt must mention 'list item'"
+    assert "heading" in prompt, "prompt must mention 'heading'"
+    assert "Order your ID badge from Facilities." in prompt, "prompt must contain the example quote"
+
+
+# ---------------------------------------------------------------------------
+# 12. Prompt line rule uses action, not section heading
+# ---------------------------------------------------------------------------
+
+
+def test_prompt_line_rule_uses_action_not_section() -> None:
+    """_build_prompt contains 'not from the heading' and 'shadowing'."""
+    from pipeline.extract import _build_prompt
+
+    prompt = _build_prompt("Document: x.pdf")
+    assert "not from the heading" in prompt, "prompt must mention 'not from the heading'"
+    assert "shadowing" in prompt, "prompt must mention 'shadowing'"

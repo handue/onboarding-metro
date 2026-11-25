@@ -2,8 +2,8 @@
 
 **Model:** granite3.3:8b  
 **Provider:** ollama  
-**Map generated at:** 2026-11-25T01:27:38.502567+00:00  
-**Evaluated at:** 2026-11-25T02:17:25.438286+00:00  
+**Map generated at:** 2026-11-25T07:17:37.499436+00:00  
+**Evaluated at:** 2026-11-25T07:18:01.740300+00:00  
 
 ## Metrics
 
@@ -11,51 +11,52 @@
 |--------|-------|--------|
 | AI stations | 20 | — |
 | GT stations | 18 | — |
-| Matched | 15 | — |
-| Precision | 0.75 | 15/20 |
-| Recall | 0.833 | 15/18 |
-| Line accuracy | 0.8 | over 15 matched |
-| Day exact | 0.8 | over 15 matched |
-| Conflict recall | 1.0 | 4 flagged |
-| Conflict precision | 0.75 | 3/4 |
-| Sources verified (≥90) | 30/42 | — |
-| Flagged for review | 6 | — |
+| Matched | 14 | — |
+| Precision | 0.7 | 14/20 |
+| Recall | 0.778 | 14/18 |
+| Line accuracy | 0.786 | over 14 matched |
+| Day exact | 0.786 | over 14 matched |
+| Conflict recall | 0.667 | 4 flagged |
+| Conflict precision | 0.5 | 2/4 |
+| Sources verified (≥90) | 31/34 | — |
+| Flagged for review | 0 | — |
 | Coverage (task appears anywhere on the map) | 0.944 | 17/18 |
 
 > Station match is one-to-one (each GT station is claimed by at most one AI station); coverage is many-to-one (a GT station is covered if any AI source—anywhere on the map—references the same document with a sufficiently similar quote).
 
 ## Matched
 
-- GT: **Request GitHub Access and Dev Environment** ↔ AI: **Request GitHub Access** (score=101.0)
-- GT: **Set Up Two-Factor Authentication** ↔ AI: **Set up Two-Factor Authentication (2FA)** (score=101.0)
-- GT: **Set Up Password Manager** ↔ AI: **Set Up Password Manager** (score=101.0)
+- GT: **Set Up Two-Factor Authentication** ↔ AI: **Set up Two-Factor Authentication** (score=101.0)
 - GT: **Complete Security Awareness Training** ↔ AI: **Complete Security Awareness Training** (score=101.0)
-- GT: **Meet Onboarding Buddy** ↔ AI: **Meet Onboarding Buddy** (score=101.0)
-- GT: **First Pipeline Review Meeting** ↔ AI: **Complete First Pipeline Review Meeting (Sales)** (score=101.0)
-- GT: **On-Call Shadowing** ↔ AI: **Complete On-Call Shadowing (Engineering)** (score=101.0)
-- GT: **Provision CRM Account in Salesforce** ↔ AI: **Provision CRM Account (Sales)** (score=100.8)
-- GT: **Collect and Set Up Laptop** ↔ AI: **Collect Laptop and Verify Username** (score=100.8)
-- GT: **Book Recurring 1:1 with Manager** ↔ AI: **Schedule 1:1 with Manager** (score=100.8)
-- GT: **Request Figma Seat and Design System Walkthrough** ↔ AI: **Request Figma Seat (Designers)** (score=100.8)
-- GT: **Understand Equipment Return Policy** ↔ AI: **Return Equipment on Departure** (score=100.7)
-- GT: **Attend HR Orientation** ↔ AI: **Attend All-Hands Meeting** (score=100.6)
-- GT: **Connect to Slack** ↔ AI: **Connect to Slack** (score=90.0)
-- GT: **Understand Leave Policy** ↔ AI: **Follow Leave Notification Rules** (score=88.0)
+- GT: **First Pipeline Review Meeting** ↔ AI: **Complete first pipeline review meeting (Sales team)** (score=101.0)
+- GT: **On-Call Shadowing** ↔ AI: **Complete on-call shadowing (Engineering team)** (score=101.0)
+- GT: **Connect to Slack** ↔ AI: **Connect to Slack** (score=101.0)
+- GT: **Complete Benefits Enrollment** ↔ AI: **Complete benefits enrollment** (score=101.0)
+- GT: **Collect and Set Up Laptop** ↔ AI: **Set up laptop and account** (score=100.8)
+- GT: **Book Recurring 1:1 with Manager** ↔ AI: **Book a 1:1 with your Direct Manager** (score=100.8)
+- GT: **Provision CRM Account in Salesforce** ↔ AI: **Provision CRM account (Sales only)** (score=100.8)
+- GT: **Understand Equipment Return Policy** ↔ AI: **Return Equipment Within 24 Hours** (score=100.7)
+- GT: **Request Figma Seat and Design System Walkthrough** ↔ AI: **Request Figma seat (Designers only)** (score=100.7)
+- GT: **Request GitHub Access and Dev Environment** ↔ AI: **Dev Environment Setup (Engineers Only)** (score=100.6)
+- GT: **Post Intro and Join Team Channels** ↔ AI: **Post a Brief Self-Introduction** (score=100.5)
+- GT: **Meet Onboarding Buddy** ↔ AI: **Meet Onboarding Buddy** (score=90.0)
 
 ## Missed (GT stations not matched)
 
-- Post Intro and Join Team Channels
+- Set Up Password Manager
+- Attend HR Orientation
 - Sign Code of Conduct Acknowledgment
-- Complete Benefits Enrollment
+- Understand Leave Policy
 
 ## Extra (AI stations not matched)
 
-- Introduce Yourself in #introductions
-- Complete Dev Environment Setup (Engineers Only)
-- Complete Design System Walkthrough (Designers)
+- GitHub Access (Engineers Only)
+- Complete design system walkthrough (Designers only)
+- Install Required Software
 - Activate Northwind Account
 - Configure VPN
+- Attend All-Hands Meeting
 
 ## Uncovered (GT stations not covered by any AI source)
 
-- Connect to Slack
+- Understand Leave Policy

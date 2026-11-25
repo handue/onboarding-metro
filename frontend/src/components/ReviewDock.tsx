@@ -241,7 +241,15 @@ export default function ReviewDock() {
                 </p>
 
                 {/* Side-by-side A / B columns */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                {/* minmax(0, 1fr): a long word (a URL or file name) must wrap, not widen its side */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+                    gap: 10,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   {(['a', 'b'] as const).map((side) => {
                     const src = conflict[side]
                     return (

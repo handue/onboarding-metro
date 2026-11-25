@@ -167,7 +167,14 @@ _PROMPT_FIELDS = (
     '- "line": "tools" for accounts, devices, software and security setup'
     ' (2FA, password manager, VPN, licenses); "people" for meeting or talking to people'
     ' (manager, buddy, team, HR session); "policies" for rules, training, acknowledgments,'
-    " benefits enrollment, leave rules, equipment return.\n"
+    " benefits enrollment, leave rules, equipment return."
+    " Choose the line from what the new hire actually does, not from the heading or section"
+    " the task appears under."
+    ' Requesting a seat, license or account for any tool is "tools",'
+    " even when only one role needs it."
+    ' Job shadowing, a walkthrough with a person, or a meeting is "people".'
+    ' "policies" only for rules to follow, trainings, acknowledgments, enrollment'
+    " and leave or return rules.\n"
     '- "day": the day by which it must be done.'
     ' "Day N" -> N. "first week" or "end of week 1" -> 5.'
     ' "within N days" -> N. "first two weeks" -> 10. A rule with no deadline -> 5.\n'
@@ -178,8 +185,16 @@ _PROMPT_FIELDS = (
     '- "roles": ["All"] unless the text says the task is only for Engineers, Sales,'
     " or Designers; then that role.\n"
     '- "tasks": 1 to 5 short actions.\n'
-    '- "quote": ONE sentence copied character for character from the document'
-    " (do not paraphrase or shorten it) that states this task or rule."
+    '- "quote": copy ONE sentence or ONE list item exactly as it appears on the page,'
+    " from its first word to its last word."
+    " Never add words from a heading or from another line"
+    ' (a deadline that appears in a heading belongs in "day" only).'
+    " Never join multiple list items into one sentence."
+    " Never reword or paraphrase."
+    " Leave out the list number or bullet symbol."
+    ' Example: a heading says "Within your first week:" and the next line is'
+    ' "2. Order your ID badge from Facilities." — the quote is'
+    ' "Order your ID badge from Facilities."'
     " Each station needs a different sentence.\n"
     '- "page": the page number of that sentence.'
 )

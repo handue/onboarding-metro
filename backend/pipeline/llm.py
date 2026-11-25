@@ -94,7 +94,8 @@ def _generate_ollama(
     kwargs: dict = {
         "model": model,
         "messages": messages,
-        "options": {"temperature": 0, "num_ctx": num_ctx},
+        # A fixed seed keeps repeated runs as close as the local backend allows.
+        "options": {"temperature": 0, "seed": 42, "num_ctx": num_ctx},
     }
     if json_schema is not None:
         kwargs["format"] = json_schema
