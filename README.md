@@ -1,0 +1,170 @@
+# Onboarding Metro
+
+**Upload your company's onboarding guides. Get a step-by-step route of what a new hire needs to do, in order, and help following it.**
+
+![The route Granite proposed from five sample guides, with the "What the AI did" card](docs/screenshots/admin-review.png)
+
+A new hire gets a handbook, an IT setup guide, a security policy, a benefits sheet and a team directory, then has to work out alone what to do first, what is due when, and who to meet. Onboarding Metro reads those guides with IBM Granite and answers that for them:
+
+1. **What do I need to do?** Every task in every guide is pulled out: accounts to set up, people to meet, policies to sign. Each one links back to the page it came from.
+2. **In what order?** Tasks are sorted by day across the first two weeks and filtered to the new hire's role. Tasks that appear in several guides are merged into one step.
+3. **Step by step.** The route is drawn as a subway map with three lines (**Tools**, **People** and **Policies**). The new hire works through it one station at a time, ticking off tasks, and always sees what comes next.
+
+Where two guides disagree (say, two-factor setup "on Day 1" in one and "within the first week" in another), the app flags it so HR can settle it before anyone follows the wrong rule.
+
+> **The AI proposes; a human confirms.** HR reviews every conflict and flagged item before anything reaches a new hire.
+
+Built with **IBM Bob** as the primary development tool, **IBM Granite** for document understanding, and **Docling** for PDF parsing.
+
+**Challenge theme: AI for Business.** Granite runs locally through Ollama, so a company's onboarding documents never leave its own machines. The same code runs on IBM watsonx.ai by changing one setting.
+
+---
+
+## What it does
+
+| Who | What they see |
+|---|---|
+| **HR / Admin** | Upload the company's PDFs (or use the samples) → watch Docling parse and Granite extract each document live → review a proposed route: conflicts side by side with both quotes, items the AI is unsure about, and what the AI did → publish. |
+| **New hire** | Pick a role (Engineer, Designer or Sales) → follow the route station by station. Each station lists its tasks and the quote, document and page each one came from, with a **View original** link that opens the PDF at that page. Progress is saved. |
+
+| HR settles a conflict | The new hire follows the route |
+|---|---|
+| ![Two guides disagree on the 2FA deadline; both quotes side by side with View original](docs/screenshots/conflict.png) | ![Engineer route: current station, HR's decision, and the tasks to tick off](docs/screenshots/new-hire.png) |
+
+The upload screen with the five sample guides: [docs/screenshots/upload.png](docs/screenshots/upload.png).
+
+### The AI work behind the map
+
+1. **Parse.** Docling converts each PDF to structured text, keeping headings, lists and tables, with page numbers.
+2. **Extract.** Granite reads one document at a time and returns onboarding tasks as JSON (constrained by a JSON schema on Ollama; validated against the same schema, with one retry, on watsonx.ai). Each task includes a day, a line, roles, and the exact quote and page it came from.
+3. **Verify.** Code checks every quote against the cited page: the whole quote, or each of its sentences, must match at 90% or more. A verified quote is replaced with the page's own words. If the cited page fails, the other pages are searched and the page is corrected. Quotes that match poorly and days below 1 are flagged for review rather than trusted; tasks after day 14 are left out of the two-week route.
+4. **Merge.** Granite groups the same task described in different documents into one station that keeps every source. These are the interchanges on the map.
+5. **Detect conflicts.** Rules pick candidate pairs whose sources disagree on a day or a rule, and Granite reads both quotes and confirms which are real conflicts.
+6. **Build the map.** Stations are ranked (tasks found in several documents first, then role-specific, unflagged, larger and earlier ones) and the top 20 are placed on a fixed, hand-designed line geometry. Lower-ranked tasks are folded into the most related station instead of being dropped.
+
+Every number on the screen comes from this pipeline. If the model cannot be reached, the app shows a prebuilt sample map and labels it as sample data.
+
+```mermaid
+flowchart LR
+  A[PDFs] --> B[Docling<br/>parse]
+  B --> C[Granite<br/>extract per document]
+  C --> D[Quote and day<br/>verification]
+  D --> E[Granite<br/>merge duplicates]
+  E --> F[Conflict candidates<br/>+ Granite confirmation]
+  F --> G[Metro map]
+  G --> H{HR review}
+  H -->|publish| I[New hire route]
+```
+
+---
+
+## Results
+
+The five sample documents describe a fictional company, Northwind Labs. They come with a hand-written answer key (`backend/eval/ground_truth.json`) that includes three deliberately planted conflicts. Running `/api/extract` on the samples scores the result automatically. The full report is in `backend/eval/REPORT.md`.
+
+| Measure | Result |
+|---|---|
+| Expected tasks that appear on the map | **17 of 18** |
+| Planted conflicts caught | **3 of 3** (4 flagged, 3 correct) |
+| Quotes verified against the cited page (every sentence ≥ 90% match) | 30 of 42 |
+| Stations flagged for human review | 6 |
+
+*Model: `granite3.3:8b` through Ollama, run on 2026-11-24.* A quote often joins two or three sentences of the same page, so each sentence is checked on its own, and the app shows the page's own words (joined by "…") instead of the model's copy. Quotes that add words not on the page stay flagged. Uploaded company documents have no answer key, so they are never scored. The app shows the flagged items and the sources instead.
+
+---
+
+## Path to production
+
+This is a working proof of concept. For a real deployment we would change:
+
+| Today (prototype) | Production |
+|---|---|
+| Published map stored as a JSON file, uploaded PDFs as files on the server | PostgreSQL or Db2, one schema per company |
+| New-hire progress kept in the browser (`localStorage`) | Progress stored per employee, with an HR dashboard |
+| One admin, no login; a header switch between Admin and New hire views | Company SSO (SAML / OIDC), with separate roles for HR and employees |
+| Granite through local Ollama or watsonx.ai | Granite on watsonx.ai, with documents kept in the company's IBM Cloud region |
+| Re-run the whole set when documents change | Re-extract only the changed document and show a diff of the route |
+
+The pipeline, the schemas and the review flow stay as they are.
+
+---
+
+## Run it
+
+### Prerequisites
+
+- Python 3.11 or 3.12
+- Node 18+ and npm
+- One LLM provider:
+  - **Ollama** (local): `ollama pull granite3.3:8b`
+  - **IBM watsonx.ai**: an API key and a project ID
+
+### Setup
+
+```bash
+python3.12 -m venv backend/.venv
+backend/.venv/bin/pip install -r backend/requirements.txt
+(cd frontend && npm install)
+cp .env.example .env
+```
+
+Edit `.env` to pick the provider:
+
+| Provider | Settings |
+|---|---|
+| Ollama (default) | `LLM_PROVIDER=ollama`, `OLLAMA_MODEL=granite3.3:8b` |
+| watsonx.ai | `LLM_PROVIDER=watsonx`, plus `WATSONX_API_KEY`, `WATSONX_PROJECT_ID` and `WATSONX_URL` |
+
+Never commit a `.env` file with real credentials.
+
+### Start
+
+```bash
+./dev.sh
+```
+
+Open http://localhost:5600. The backend runs on port 8600. If those ports are taken:
+
+```bash
+BACKEND_PORT=9600 FRONTEND_PORT=5700 ./dev.sh
+```
+
+On the first screen, choose **Use sample documents** or **Upload your PDFs** (up to 10 PDFs, 15 MB each), then **Generate the map**.
+
+---
+
+## Tests
+
+```bash
+backend/.venv/bin/pytest backend/          # 173 tests
+backend/.venv/bin/ruff check backend/
+(cd frontend && npx vitest run)            # 53 tests
+(cd frontend && npm run lint && npm run build)
+```
+
+The test suite never calls a real model.
+
+---
+
+## Project layout
+
+```
+backend/
+  main.py              FastAPI app: SSE streams for parse and extract, publish, documents, upload
+  pipeline/            parse (Docling), llm (Ollama / watsonx), extract, consolidate, conflicts, merge, validate, match, documents
+  schemas/             JSON schemas for model output and the map
+  eval/                evaluate.py, ground_truth.json, REPORT.md
+  data/pdfs/           the five Northwind Labs sample PDFs
+  scripts/             sample tooling, including make_pdfs.py and check_pdfs.py (regenerate and verify the samples; needs requirements-dev.txt)
+frontend/
+  src/layout/          fixed metro geometry, station placement, label collision avoidance
+  src/components/      MapBoard, StationPanel, ReviewDock, EvalCard, AiWorkCard, UploadDock, ProcessingDock
+  src/store/           Zustand stores
+docs/screenshots/      screenshots used in this README
+```
+
+---
+
+## How it was built
+
+Onboarding Metro was built with **IBM Bob** (Bob Shell) as the primary development tool. The work was split into small, scoped tasks: one feature, a short list of files, and an exact test command to run. Bob wrote the pipeline, the API, the evaluation and the app's core components, and ran each task's tests before reporting back. Each result was reviewed, run against the real documents, and fed back to Bob as the next fix.

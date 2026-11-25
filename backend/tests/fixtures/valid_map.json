@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "title": "Northwind Labs Onboarding Map",
+  "lines": [
+    { "id": "tools",    "name": "Tools",    "color": "#0F62FE" },
+    { "id": "people",   "name": "People",   "color": "#198038" },
+    { "id": "policies", "name": "Policies", "color": "#9B59B6" }
+  ],
+  "stations": [
+    {
+      "id": "account_setup",
+      "name": "Account Setup",
+      "line": "tools",
+      "lines": ["tools"],
+      "day": 1,
+      "topic_key": "account_setup",
+      "roles": ["All"],
+      "tasks": [
+        "Open the activation link in the welcome email",
+        "Set a password of at least 14 characters",
+        "Save the password in 1Password"
+      ],
+      "sources": [
+        {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 2,
+          "quote": "Open the activation link in the welcome email sent to your personal address.",
+          "match": null
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "2fa_setup",
+      "name": "2FA Setup",
+      "line": "tools",
+      "lines": ["tools", "policies"],
+      "day": 1,
+      "topic_key": "2fa_setup",
+      "roles": ["All"],
+      "tasks": [
+        "Download the Okta Verify app on your mobile device",
+        "Navigate to accounts.northwind.example and click Set up 2FA",
+        "Scan the QR code with Okta Verify",
+        "Store the backup recovery codes in 1Password"
+      ],
+      "sources": [
+        {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 2,
+          "quote": "You must complete 2FA setup by the end of Day 1. IT access to Slack, GitHub, and internal systems is blocked until 2FA is active on your account.",
+          "match": null
+        },
+        {
+          "doc": "Security_Policy.pdf",
+          "page": 2,
+          "quote": "New employees must complete 2FA enrollment within their first week of joining Northwind Labs. Accounts without 2FA are automatically suspended after the grace period ends.",
+          "match": null
+        }
+      ],
+      "status": "conflict",
+      "review_reason": null,
+      "conflict": {
+        "summary": "IT Setup Guide requires 2FA by end of Day 1; Security Policy allows the full first week.",
+        "a": {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 2,
+          "quote": "You must complete 2FA setup by the end of Day 1."
+        },
+        "b": {
+          "doc": "Security_Policy.pdf",
+          "page": 2,
+          "quote": "New employees must complete 2FA enrollment within their first week of joining Northwind Labs."
+        },
+        "resolution": null
+      }
+    },
+    {
+      "id": "hr_orientation",
+      "name": "HR Orientation",
+      "line": "people",
+      "lines": ["people"],
+      "day": 1,
+      "topic_key": "hr_orientation",
+      "roles": ["All"],
+      "tasks": [
+        "Attend the HR Orientation session at 10 a.m. in the Cascades room",
+        "Sign the Employment Agreement and Code of Conduct form in BambooHR",
+        "Meet your Onboarding Buddy over Slack"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "Attend the HR Orientation session at 10 a.m. in the Cascades room (or Zoom link in the calendar invite for remote employees).",
+          "match": null
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "leave_policy",
+      "name": "Leave Policy",
+      "line": "policies",
+      "lines": ["policies"],
+      "day": 2,
+      "topic_key": "leave_policy",
+      "roles": ["All"],
+      "tasks": [
+        "Read the Leave Policy section in the Employee Handbook",
+        "Note the advance notice requirements for planned absences",
+        "Confirm your manager's preferred communication channel for unplanned absences"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 3,
+          "quote": "Planned leave: notify your manager at least 3 days in advance for absences of 1\u20132 days.",
+          "match": null
+        },
+        {
+          "doc": "Benefits_Overview.pdf",
+          "page": 3,
+          "quote": "Planned leave: a minimum of 5 business days notice is required for planned absences to allow for coverage planning.",
+          "match": null
+        }
+      ],
+      "status": "needs_review",
+      "review_reason": "Leave notice requirements differ between Employee Handbook (3 days) and Benefits Overview (5 business days). Admin should confirm which policy applies.",
+      "conflict": null
+    },
+    {
+      "id": "equipment_return",
+      "name": "Equipment Return Policy",
+      "line": "policies",
+      "lines": ["policies"],
+      "day": 2,
+      "topic_key": "equipment_return",
+      "roles": ["All"],
+      "tasks": [
+        "Review the equipment return policy",
+        "Note the return window deadline",
+        "Save the IT helpdesk contact for future reference"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 3,
+          "quote": "equipment must be returned within 24 hours of your last day.",
+          "match": null
+        },
+        {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 3,
+          "quote": "There is a 48-hour return window starting from the date and time recorded as your final day in BambooHR.",
+          "match": null
+        }
+      ],
+      "status": "conflict",
+      "review_reason": null,
+      "conflict": {
+        "summary": "Employee Handbook requires equipment return within 24 hours; IT Setup Guide allows 48 hours.",
+        "a": {
+          "doc": "Employee_Handbook.pdf",
+          "page": 3,
+          "quote": "equipment must be returned within 24 hours of your last day."
+        },
+        "b": {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 3,
+          "quote": "There is a 48-hour return window starting from the date and time recorded as your final day in BambooHR."
+        },
+        "resolution": null
+      }
+    }
+  ],
+  "meta": {
+    "provider": "sample",
+    "model": "ibm/granite-3-3-8b-instruct",
+    "generated_at": "2025-11-24T05:00:00Z",
+    "sample": true
+  }
+}

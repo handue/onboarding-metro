@@ -1,0 +1,136 @@
+/* Design tokens for Onboarding Metro — sourced from design/DESIGN.md */
+/* All custom property names match the token names defined in DESIGN.md exactly. */
+
+:root {
+  /* ── Colors ── */
+
+  /* Primary line colors */
+  --color-line-tools: #2457d6;
+  --color-line-people: #c2480a;
+  --color-line-policies: #0b7d6e;
+
+  /* Secondary */
+  --color-sun-current: #ffc21f;
+
+  /* Neutrals */
+  --color-ink: #241c14;
+  --color-ink-secondary: #5a4d40;
+  --color-ground-butter: #fff0c4;
+  --color-board-cream: #fffcf3;
+  --color-paper-white: #ffffff;
+  --color-track-tan: #ebddb0;
+  --color-rule-tan: #d9c791;
+  --color-todo-stroke: #c9b676;
+  --color-disabled-fill: #e7dbb8;
+  --color-disabled-text: #5e5240;
+  --color-muted-border: #b8a670;
+  --color-disabled-checked: #6e6150;
+  --color-disabled-box: #f6eed6;
+  --color-ink-hover: #43362a;
+  --color-ink-on-dark: #fff4d6;
+  --color-hover-cream: #fff4d6;
+
+  /* ── Typography ── */
+
+  --font-family: 'Bricolage Grotesque Variable', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+
+  /* Display */
+  --font-size-display: 36px;
+  --font-weight-display: 800;
+  --line-height-display: 1.04;
+  --letter-spacing-display: -0.02em;
+
+  /* Display compact */
+  --font-size-display-compact: 30px;
+  --font-weight-display-compact: 800;
+  --line-height-display-compact: 1.04;
+  --letter-spacing-display-compact: -0.02em;
+
+  /* Title */
+  --font-size-title: 20px;
+  --font-weight-title: 800;
+  --line-height-title: 1.2;
+  --letter-spacing-title: -0.01em;
+
+  /* Body */
+  --font-size-body: 17px;
+  --font-weight-body: 600;
+  --line-height-body: 1.35;
+  --letter-spacing-body: 0em;
+
+  /* Lede */
+  --font-size-lede: 17px;
+  --font-weight-lede: 400;
+  --line-height-lede: 1.5;
+  --letter-spacing-lede: 0em;
+
+  /* Label */
+  --font-size-label: 15px;
+  --font-weight-label: 700;
+  --line-height-label: 1.2;
+  --letter-spacing-label: 0em;
+
+  /* Caption */
+  --font-size-caption: 14px;
+  --font-weight-caption: 600;
+  --line-height-caption: 1.3;
+  --letter-spacing-caption: 0em;
+
+  /* Micro */
+  --font-size-micro: 13px;
+  --font-weight-micro: 800;
+  --line-height-micro: 1.4;
+  --letter-spacing-micro: 0em;
+
+  /* Button */
+  --font-size-button: 17px;
+  --font-weight-button: 700;
+  --line-height-button: 1;
+  --letter-spacing-button: 0em;
+
+  /* ── Rounded (border-radius) ── */
+  --rounded-xs: 6px;
+  --rounded-sm: 8px;
+  --rounded-lg: 14px;
+  --rounded-xl: 18px;
+  --rounded-pill: 999px;
+
+  /* ── Spacing ── */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-header-h: 76px;
+  --spacing-dock-w: 440px;
+
+  /* ── Shadows ── */
+  --shadow-board-ambient: 0 18px 32px -24px rgba(80, 56, 0, 0.45);
+  --shadow-primary-lift: 0 8px 16px -8px rgba(36, 28, 20, 0.55);
+  --shadow-train-halo: 0 0 0 3px #fffcf3, 0 6px 10px -2px rgba(36, 28, 20, 0.45);
+  --shadow-focus-halo: 0 0 0 4px var(--color-board-cream), 0 0 0 7px var(--color-ink);
+
+  /* ── Motion ── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-color: 0.18s;
+  --duration-press: 0.12s;
+  --duration-train: 0.9s;
+  --duration-rise: 0.55s;
+  --duration-pop: 0.6s;
+  --duration-pulse: 2.1s;
+  --duration-progress: 0.7s;
+}
+
+/* Honor prefers-reduced-motion: collapse all durations to near-zero */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-color: 0.001ms;
+    --duration-press: 0.001ms;
+    --duration-train: 0.001ms;
+    --duration-rise: 0.001ms;
+    --duration-pop: 0.001ms;
+    --duration-pulse: 0.001ms;
+    --duration-progress: 0.001ms;
+  }
+}

@@ -1,0 +1,38 @@
+# Local tool folders
+.bob/
+
+# Environment — never commit real values
+.env
+.env.*
+!.env.example
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+*.pyo
+.ruff_cache/
+.pytest_cache/
+
+# Backend generated files
+backend/data/parsed/
+backend/data/extracted_map.json
+backend/published_map.json
+backend/data/published_map.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploaded documents and runtime state (never commit company files)
+backend/data/uploads/
+backend/data/active_set.json
+backend/data/extractions/

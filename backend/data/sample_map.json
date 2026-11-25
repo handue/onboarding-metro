@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "title": "Northwind Labs onboarding",
+  "lines": [
+    {
+      "id": "tools",
+      "name": "Tools",
+      "color": "#2457D6"
+    },
+    {
+      "id": "people",
+      "name": "People",
+      "color": "#C2480A"
+    },
+    {
+      "id": "policies",
+      "name": "Policies",
+      "color": "#0B7D6E"
+    }
+  ],
+  "stations": [
+    {
+      "id": "laptop_setup",
+      "name": "Collect and Set Up Laptop",
+      "label": "Laptop",
+      "line": "tools",
+      "lines": [
+        "tools"
+      ],
+      "day": 1,
+      "topic_key": "laptop_setup",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Collect and Set Up Laptop"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 1,
+          "quote": "Collect your laptop from the IT desk on the second floor and confirm that your OS username matches your company email (you@northwind.example).",
+          "match": 100.0
+        },
+        {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 2,
+          "quote": "Install the following tools before the end of Day 1:",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "password_manager",
+      "name": "Set Up Password Manager",
+      "label": "Password Manager",
+      "line": "tools",
+      "lines": [
+        "tools"
+      ],
+      "day": 1,
+      "topic_key": "password_manager",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Set Up Password Manager"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 1,
+          "quote": "Set up your password manager account using the IT welcome email (see IT Setup Guide for step-by-step instructions).",
+          "match": 100.0
+        },
+        {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 1,
+          "quote": "Save the password in the company password manager (1Password). Your 1Password invitation is in a separate welcome email from no-reply@northwind.example.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "2fa_setup",
+      "name": "Set Up Two-Factor Authentication",
+      "label": "Two-Factor",
+      "line": "tools",
+      "lines": [
+        "tools",
+        "policies"
+      ],
+      "day": 1,
+      "topic_key": "2fa_setup",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Set Up Two-Factor Authentication"
+      ],
+      "sources": [
+        {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 1,
+          "quote": "You must complete 2FA setup by the end of Day 1.",
+          "match": 100.0
+        },
+        {
+          "doc": "Security_Policy.pdf",
+          "page": 1,
+          "quote": "New employees must complete 2FA enrollment within their first week of joining Northwind Labs. Accounts without 2FA are automatically suspended after the grace period ends.",
+          "match": 100.0
+        }
+      ],
+      "status": "conflict",
+      "review_reason": null,
+      "conflict": {
+        "summary": "2FA deadline differs: IT Setup Guide requires completion by the end of Day 1; Security Policy states within the first week.",
+        "a": {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 1,
+          "quote": "You must complete 2FA setup by the end of Day 1."
+        },
+        "b": {
+          "doc": "Security_Policy.pdf",
+          "page": 1,
+          "quote": "New employees must complete 2FA enrollment within their first week of joining Northwind Labs. Accounts without 2FA are automatically suspended after the grace period ends."
+        },
+        "resolution": null
+      }
+    },
+    {
+      "id": "slack_setup",
+      "name": "Connect to Slack",
+      "label": "Slack",
+      "line": "tools",
+      "lines": [
+        "tools"
+      ],
+      "day": 1,
+      "topic_key": "slack_setup",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Connect to Slack"
+      ],
+      "sources": [
+        {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 2,
+          "quote": "Install Slack from slack.com/downloads.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "github_access",
+      "name": "Request GitHub Access and Dev Environment",
+      "label": "GitHub Access",
+      "line": "tools",
+      "lines": [
+        "tools"
+      ],
+      "day": 5,
+      "topic_key": "github_access",
+      "roles": [
+        "Engineer"
+      ],
+      "tasks": [
+        "Complete Request GitHub Access and Dev Environment"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "By the end of your first week, request GitHub access for the repositories listed in the Engineering Onboarding Confluence page. Your manager must approve the request before access is granted.",
+          "match": 100.0
+        },
+        {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 3,
+          "quote": "Complete the dev environment setup using the scripts/bootstrap.sh script in nw-platform. It installs the required Node and Python versions, sets up pre-commit hooks, and runs the test suite to confirm the environment is healthy.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "crm_account",
+      "name": "Provision CRM Account in Salesforce",
+      "label": "CRM Account",
+      "line": "tools",
+      "lines": [
+        "tools"
+      ],
+      "day": 5,
+      "topic_key": "crm_account",
+      "roles": [
+        "Sales"
+      ],
+      "tasks": [
+        "Complete Provision CRM Account in Salesforce"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "By the end of your first week, work with your manager to get your CRM account provisioned in Salesforce.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "figma_seat",
+      "name": "Request Figma Seat and Design System Walkthrough",
+      "label": "Figma Seat",
+      "line": "tools",
+      "lines": [
+        "tools"
+      ],
+      "day": 5,
+      "topic_key": "figma_seat",
+      "roles": [
+        "Designer"
+      ],
+      "tasks": [
+        "Complete Request Figma Seat and Design System Walkthrough"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "By the end of your first week, request a Figma seat from your design lead and schedule the design system walkthrough.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "hr_orientation",
+      "name": "Attend HR Orientation",
+      "label": "HR Orientation",
+      "line": "people",
+      "lines": [
+        "people"
+      ],
+      "day": 1,
+      "topic_key": "hr_orientation",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Attend HR Orientation"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 1,
+          "quote": "Attend the HR Orientation session at 10 a.m. in the Cascades room (or Zoom link in the calendar invite for remote employees). The session covers benefits enrollment, leave policies, and the company culture overview.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "meet_onboarding_buddy",
+      "name": "Meet Onboarding Buddy",
+      "label": "Onboarding Buddy",
+      "line": "people",
+      "lines": [
+        "people"
+      ],
+      "day": 1,
+      "topic_key": "meet_onboarding_buddy",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Meet Onboarding Buddy"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 1,
+          "quote": "Meet your Onboarding Buddy - your manager will introduce you over Slack before lunch.",
+          "match": 100.0
+        },
+        {
+          "doc": "Team_Directory.pdf",
+          "page": 3,
+          "quote": "Every new hire is assigned an Onboarding Buddy from their team. Your buddy will:",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "team_intro",
+      "name": "Post Intro and Join Team Channels",
+      "label": "Post Intro",
+      "line": "people",
+      "lines": [
+        "people"
+      ],
+      "day": 5,
+      "topic_key": "team_intro",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Post Intro and Join Team Channels"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "Post a brief self-introduction in the #introductions Slack channel.",
+          "match": 100.0
+        },
+        {
+          "doc": "Team_Directory.pdf",
+          "page": 3,
+          "quote": "Post a self-introduction in #introductions (name, role, fun fact, photo optional).",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "manager_1on1",
+      "name": "Book Recurring 1:1 with Manager",
+      "label": "Recurring 1:1",
+      "line": "people",
+      "lines": [
+        "people"
+      ],
+      "day": 5,
+      "topic_key": "manager_1on1",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Book Recurring 1:1 with Manager"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "Book a 1:1 with your direct manager for every week in your first 90 days.",
+          "match": 100.0
+        },
+        {
+          "doc": "Team_Directory.pdf",
+          "page": 3,
+          "quote": "Book your recurring 1:1 with your manager (ask your manager for their preferred scheduling tool - most use Calendly).",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "code_of_conduct",
+      "name": "Sign Code of Conduct Acknowledgment",
+      "label": "Code of Conduct",
+      "line": "policies",
+      "lines": [
+        "policies"
+      ],
+      "day": 1,
+      "topic_key": "code_of_conduct",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Sign Code of Conduct Acknowledgment"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 1,
+          "quote": "Sign the Employment Agreement and Code of Conduct form in BambooHR. HR will send the DocuSign link to your personal email before 9 a.m. on Day 1.",
+          "match": 100.0
+        },
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 3,
+          "quote": "All employees must read and acknowledge the Code of Conduct. You will sign the acknowledgment form in DocuSign by the end of your first week. The full Code of Conduct is available on the Confluence intranet.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "security_training",
+      "name": "Complete Security Awareness Training",
+      "label": "Security Awareness",
+      "line": "policies",
+      "lines": [
+        "policies"
+      ],
+      "day": 5,
+      "topic_key": "security_training",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Complete Security Awareness Training"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "Complete security awareness training in the Learning Portal. The module takes roughly 45 minutes. You will receive a completion certificate by email.",
+          "match": 100.0
+        },
+        {
+          "doc": "Security_Policy.pdf",
+          "page": 2,
+          "quote": "All employees must complete the Security Awareness Training module in the Learning Portal within their first week. The module covers:",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "benefits_enrollment",
+      "name": "Complete Benefits Enrollment",
+      "label": "Benefits Enrollment",
+      "line": "policies",
+      "lines": [
+        "policies"
+      ],
+      "day": 5,
+      "topic_key": "benefits_enrollment",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Complete Benefits Enrollment"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "Complete the benefits enrollment form in BambooHR (see Benefits Overview for deadlines).",
+          "match": 100.0
+        },
+        {
+          "doc": "Benefits_Overview.pdf",
+          "page": 3,
+          "quote": "You must complete benefits enrollment within 30 days of your hire date. Elections made after this window require a qualifying life event and cannot be backdated.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "leave_policy",
+      "name": "Understand Leave Policy",
+      "label": "Leave Policy",
+      "line": "policies",
+      "lines": [
+        "policies"
+      ],
+      "day": 5,
+      "topic_key": "leave_policy",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Understand Leave Policy"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 3,
+          "quote": "notify your manager at least 3 days in advance for absences of 1-2 days. For absences of 3 days or more, follow the extended-leave process in BambooHR.",
+          "match": 100.0
+        },
+        {
+          "doc": "Benefits_Overview.pdf",
+          "page": 2,
+          "quote": "a minimum of 5 business days notice is required for planned absences to allow for coverage planning. Submit your request in BambooHR and confirm with your manager.",
+          "match": 100.0
+        }
+      ],
+      "status": "conflict",
+      "review_reason": null,
+      "conflict": {
+        "summary": "Leave notice period differs: Employee Handbook states at least 3 days in advance; Benefits Overview requires a minimum of 5 business days notice.",
+        "a": {
+          "doc": "Employee_Handbook.pdf",
+          "page": 3,
+          "quote": "notify your manager at least 3 days in advance for absences of 1-2 days. For absences of 3 days or more, follow the extended-leave process in BambooHR."
+        },
+        "b": {
+          "doc": "Benefits_Overview.pdf",
+          "page": 2,
+          "quote": "a minimum of 5 business days notice is required for planned absences to allow for coverage planning. Submit your request in BambooHR and confirm with your manager."
+        },
+        "resolution": null
+      }
+    },
+    {
+      "id": "equipment_return",
+      "name": "Understand Equipment Return Policy",
+      "label": "Equipment Return",
+      "line": "policies",
+      "lines": [
+        "policies",
+        "tools"
+      ],
+      "day": 5,
+      "topic_key": "equipment_return",
+      "roles": [
+        "All"
+      ],
+      "tasks": [
+        "Complete Understand Equipment Return Policy"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 3,
+          "quote": "equipment must be returned within 24 hours of your last day. Devices must be wiped to factory settings.",
+          "match": 100.0
+        },
+        {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 3,
+          "quote": "There is a 48-hour return window starting from the date and time recorded as your final day in BambooHR. Equipment returned after this window may incur charges.",
+          "match": 100.0
+        }
+      ],
+      "status": "conflict",
+      "review_reason": null,
+      "conflict": {
+        "summary": "Equipment return window differs: Employee Handbook states within 24 hours of your last day; IT Setup Guide states a 48-hour return window.",
+        "a": {
+          "doc": "Employee_Handbook.pdf",
+          "page": 3,
+          "quote": "equipment must be returned within 24 hours of your last day. Devices must be wiped to factory settings."
+        },
+        "b": {
+          "doc": "IT_Setup_Guide.pdf",
+          "page": 3,
+          "quote": "There is a 48-hour return window starting from the date and time recorded as your final day in BambooHR. Equipment returned after this window may incur charges."
+        },
+        "resolution": null
+      }
+    },
+    {
+      "id": "oncall_shadowing",
+      "name": "On-Call Shadowing",
+      "label": "On-Call Shadowing",
+      "line": "policies",
+      "lines": [
+        "policies"
+      ],
+      "day": 10,
+      "topic_key": "oncall_shadowing",
+      "roles": [
+        "Engineer"
+      ],
+      "tasks": [
+        "Complete On-Call Shadowing"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "Complete on-call shadowing for one full on-call rotation if you are on an Engineering team.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    },
+    {
+      "id": "pipeline_review",
+      "name": "First Pipeline Review Meeting",
+      "label": "First Pipeline Review",
+      "line": "policies",
+      "lines": [
+        "policies"
+      ],
+      "day": 10,
+      "topic_key": "pipeline_review",
+      "roles": [
+        "Sales"
+      ],
+      "tasks": [
+        "Complete First Pipeline Review Meeting"
+      ],
+      "sources": [
+        {
+          "doc": "Employee_Handbook.pdf",
+          "page": 2,
+          "quote": "Complete the first pipeline review meeting if you are on the Sales team.",
+          "match": 100.0
+        }
+      ],
+      "status": "ok",
+      "review_reason": null,
+      "conflict": null
+    }
+  ],
+  "meta": {
+    "provider": "sample",
+    "model": "none",
+    "generated_at": "2026-11-24T08:57:23Z",
+    "sample": true
+  }
+}

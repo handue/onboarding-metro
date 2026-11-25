@@ -1,0 +1,22 @@
+{
+  "provider": "ollama",
+  "model": "granite3.3:8b",
+  "map_generated_at": "2026-11-25T01:27:38.502567+00:00",
+  "evaluated_at": "2026-11-25T02:17:25.438286+00:00",
+  "ai_stations": 20,
+  "gt_stations": 18,
+  "matched": 15,
+  "precision": 0.75,
+  "recall": 0.833,
+  "line_accuracy": 0.8,
+  "day_exact": 0.8,
+  "conflicts_flagged": 4,
+  "conflicts_correct": 3,
+  "conflict_recall": 1.0,
+  "conflict_precision": 0.75,
+  "sources_total": 42,
+  "sources_verified": 30,
+  "flagged_for_review": 6,
+  "covered": 17,
+  "coverage": 0.944
+}

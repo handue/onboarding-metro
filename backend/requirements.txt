@@ -1,0 +1,13 @@
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-dotenv==1.0.1
+jsonschema==4.23.0
+pytest==8.3.4
+httpx==0.28.0
+ruff==0.8.2
+docling==2.36.0
+ollama>=0.3.3
+ibm-watsonx-ai>=1.1.2
+rapidfuzz>=3.9.0
+pypdf>=4.0.0
+python-multipart>=0.0.9
