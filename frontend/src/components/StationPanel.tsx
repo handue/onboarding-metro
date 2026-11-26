@@ -28,6 +28,14 @@ export interface StationPanelProps {
   /** Name of the current station, shown when this station is still locked. */
   currentName?: string | null
   onGoToCurrent?: () => void
+  /** This line's next stop, waiting for its day to open. */
+  opensOnDay?: number | null
+  /** Past its day and not done. */
+  isLate?: boolean
+  /** The stop named in currentName is itself waiting for this day to open. */
+  blockerOpensDay?: number | null
+  /** Text of the button that runs onGoToCurrent. */
+  goToLabel?: string
 }
 
 function PdfIcon() {
@@ -56,6 +64,10 @@ export default function StationPanel({
   nextName = null,
   currentName = null,
   onGoToCurrent,
+  opensOnDay = null,
+  isLate = false,
+  blockerOpensDay = null,
+  goToLabel = 'Go to current station',
 }: StationPanelProps) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [announcement, setAnnouncement] = useState('')
@@ -69,7 +81,10 @@ export default function StationPanel({
   const allChecked = total > 0 && count === total
   const locked = !isDone && !isCurrent
   const status = isDone ? 'done' : isCurrent ? 'current' : 'todo'
-  const statusLabel = { done: 'Complete', current: 'You are here', todo: 'Not started' }[status]
+  const statusLabel =
+    opensOnDay !== null && !isDone
+      ? `Opens Day ${opensOnDay}`
+      : { done: 'Complete', current: 'Next stop', todo: 'Not started' }[status]
 
   function handleComplete() {
     onComplete()
@@ -90,6 +105,7 @@ export default function StationPanel({
         </h2>
         <div className="panel-meta">
           <span className={`badge badge-${status}`}>{statusLabel}</span>
+          {isLate && <span className="badge badge-late">Late · due Day {station.day}</span>}
           <ul className="chips" aria-label="Lines serving this station">
             {station.lines.map((l) => (
               <li key={l} className="chip" style={{ '--c': `var(--${l})` } as CSSProperties}>
@@ -249,17 +265,27 @@ export default function StationPanel({
         {locked && (
           <>
             <p className="status-note">
-              {currentName ? (
+              {opensOnDay !== null ? (
+                <span>
+                  Opens on <strong>Day {opensOnDay}</strong>, or sooner once every earlier stop is
+                  done.
+                </span>
+              ) : currentName && blockerOpensDay !== null ? (
+                <span>
+                  Comes after <strong>{currentName}</strong>, which opens on{' '}
+                  <strong>Day {blockerOpensDay}</strong>.
+                </span>
+              ) : currentName ? (
                 <span>
                   Finish <strong>{currentName}</strong> first to unlock this station.
                 </span>
               ) : (
-                'Finish the current station first to unlock this one.'
+                'Finish the earlier stops on this line first.'
               )}
             </p>
             {onGoToCurrent && (
               <button type="button" className="btn btn-secondary btn-wide" onClick={onGoToCurrent}>
-                Go to current station
+                {goToLabel}
               </button>
             )}
           </>

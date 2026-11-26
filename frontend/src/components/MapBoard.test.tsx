@@ -158,7 +158,7 @@ describe('MapBoard', () => {
       <MapBoard
         map={mapData}
         doneIds={new Set()}
-        currentId="s1"
+        currentIds={{ tools: 's1' }}
         selectedId={null}
         onSelect={onSelect}
       />,
@@ -177,7 +177,7 @@ describe('MapBoard', () => {
       <MapBoard
         map={mapData}
         doneIds={new Set()}
-        currentId="s1"
+        currentIds={{ tools: 's1' }}
         selectedId={null}
         onSelect={onSelect}
       />,
@@ -192,7 +192,7 @@ describe('MapBoard', () => {
       <MapBoard
         map={mapData}
         doneIds={new Set()}
-        currentId="s1"
+        currentIds={{ tools: 's1' }}
         selectedId={null}
         onSelect={onSelect}
       />,
@@ -210,7 +210,7 @@ describe('MapBoard', () => {
       <MapBoard
         map={mapData}
         doneIds={new Set()}
-        currentId="s1"
+        currentIds={{ tools: 's1' }}
         selectedId={null}
         onSelect={onSelect}
       />,
@@ -226,7 +226,7 @@ describe('MapBoard', () => {
       <MapBoard
         map={mapData}
         doneIds={new Set()}
-        currentId="s1"
+        currentIds={{ tools: 's1' }}
         selectedId={null}
         onSelect={onSelect}
       />,

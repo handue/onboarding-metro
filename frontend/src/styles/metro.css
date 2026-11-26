@@ -129,6 +129,12 @@
   outline: 2.5px solid var(--ink);
   outline-offset: 0;
 }
+.key-flag {
+  width: 18px;
+  height: 22px;
+  margin: 0 3px;
+  flex: none;
+}
 .k-done {
   background: var(--ink);
 }
@@ -277,6 +283,43 @@
 }
 
 /* review flag (needs review / conflict), shown in Admin and New hire */
+/* Late: due on an earlier day and not done. A red flag on a pole at the top-left of the dot
+   (the conflict badge sits top-right), drawn in LateFlag.tsx like the rest of the map. */
+.stn-late {
+  position: absolute;
+  z-index: 4;
+  right: calc(50% + 1px);
+  bottom: calc(50% + 2px);
+  width: 20px;
+  height: 24px;
+  pointer-events: none;
+}
+.stn-late svg {
+  display: block;
+}
+
+/* A line whose next stop opens on a later day: the stop is not lit and its train waits, dimmed. */
+.stn.is-waiting .stn-day {
+  display: inline-block;
+}
+.stn-day {
+  display: none;
+  align-self: flex-start;
+  padding: 0 7px;
+  border: 2px solid var(--color-muted-border);
+  border-radius: 999px;
+  background: var(--board);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+}
+.train.is-on.is-waiting {
+  filter: saturate(0.35);
+  opacity: 0.55;
+}
+
 .stn-flag {
   position: absolute;
   z-index: 3;
@@ -334,7 +377,8 @@
   color: var(--ink);
   white-space: nowrap;
 }
-.stn.is-current .stn-here {
+/* Each line has its own next stop; the tag shows only on the one in the panel. */
+.stn.is-current.is-selected .stn-here {
   display: inline-block;
 }
 
@@ -432,9 +476,26 @@
     opacity 0.2s,
     scale 0.25s var(--pop);
 }
+.train.glide {
+  transition:
+    opacity 0.2s,
+    scale 0.25s var(--pop),
+    left 0.45s var(--ease-out),
+    top 0.45s var(--ease-out);
+}
 .train.is-on {
   opacity: 1;
   scale: 1;
+}
+/* One train per line, in the line's colour, waiting just before its next stop. */
+.train-tools {
+  background: var(--tools);
+}
+.train-people {
+  background: var(--people);
+}
+.train-policies {
+  background: var(--policies);
 }
 .train span {
   width: 7px;
@@ -718,6 +779,11 @@
 }
 .badge-current {
   background: var(--sun);
+}
+.badge-late {
+  border-color: var(--color-late);
+  background: var(--color-late);
+  color: #fff;
 }
 .badge-done {
   background: var(--ink);
@@ -1044,6 +1110,14 @@
     overflow: hidden;
   }
 
+  /* The board is height-locked here, so the diagram also yields to the height:
+     on a short screen it narrows instead of pushing the map key out of view.
+     240px = page padding, board padding and border, and the key itself. */
+  .board-canvas {
+    width: min(100%, calc((100dvh - var(--spacing-header-h) - 240px) * 1000 / 680));
+    margin: 0 auto;
+  }
+
   .app-dock {
     height: 100%;
   }
@@ -1096,4 +1170,54 @@
     justify-self: start;
     width: auto;
   }
+}
+
+/* ---------------------------------------------------------- onboarding calendar */
+
+.start-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.start-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  color: var(--ink);
+}
+.start-input {
+  font: inherit;
+  font-weight: 600;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--board);
+  color: var(--ink);
+}
+.start-input:focus-visible {
+  outline: 3px solid var(--tools);
+  outline-offset: 2px;
+}
+.start-day {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--ink);
+}
+.start-late {
+  color: var(--color-late);
+  font-weight: 800;
+}
+
+/* Stations paint above the trains, so labels, tags, the late pennant and review flags stay
+   readable. Where a train sits on its stop, the dot under it is hidden: the train is the marker,
+   and the pulse ring (lit stop) or the Day tag (waiting stop) tells the two apart. */
+.stn {
+  z-index: 4;
+}
+.stn.has-train .stn-dot {
+  opacity: 0;
 }

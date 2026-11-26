@@ -7,7 +7,7 @@
  * - StationPanel for the selected station in the dock
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMapStore } from '../store/mapStore'
 import { useProgressStore } from '../store/progressStore'
 import MapBoard from './MapBoard'
@@ -15,7 +15,11 @@ import StationPanel from './StationPanel'
 import ReviewDock from './ReviewDock'
 import RolePicker from './RolePicker'
 import { computeLayout } from '../layout/computeLayout'
-import type { MapStation, Role } from '../types/map'
+import { LINE_ORDER, computeMetroLayout, placedLines } from '../layout/metroLayout'
+import { calendarDay, isLate, isValidISO, openDay, todayISO } from '../lib/schedule'
+import type { LineId, MapStation, Role } from '../types/map'
+
+const NO_CURRENT: Partial<Record<LineId, string>> = {}
 
 /** Pure helper: returns ids of stations on the given role's route */
 export function onRouteIds(stations: MapStation[], role: Role): Set<string> {
@@ -23,6 +27,73 @@ export function onRouteIds(stations: MapStation[], role: Role): Set<string> {
   return new Set(
     stations.filter((s) => s.roles.includes(role) || s.roles.includes('All')).map((s) => s.id),
   )
+}
+
+/** Whether a station is a stop on a line. Defaults to its data; the map passes what is drawn. */
+export type OnLine = (s: MapStation, line: LineId) => boolean
+const byData: OnLine = (s, line) => s.lines.includes(line)
+
+/**
+ * One next stop per line: the first not-done station on each line, in route (day) order.
+ * Each line has its own train, so the three lines run in parallel.
+ */
+export function currentByLine(
+  routeOrder: MapStation[],
+  done: ReadonlySet<string>,
+  onLine: OnLine = byData,
+): Partial<Record<LineId, string>> {
+  const out: Partial<Record<LineId, string>> = {}
+  for (const line of LINE_ORDER) {
+    const st = routeOrder.find((s) => onLine(s, line) && !done.has(s.id))
+    if (st) out[line] = st.id
+  }
+  return out
+}
+
+/** Of the lines' next stops, the one that comes first in route order (earliest day). */
+export function mostUrgent(
+  routeOrder: MapStation[],
+  current: Partial<Record<LineId, string>>,
+): string | null {
+  const ids = new Set(Object.values(current))
+  return routeOrder.find((s) => ids.has(s.id))?.id ?? null
+}
+
+/**
+ * The line the panel follows for a station: a line whose next stop it is (its own line first),
+ * else its own line if drawn there, else the first line it is drawn on.
+ */
+export function panelLine(
+  s: MapStation,
+  current: Partial<Record<LineId, string>>,
+  onLine: OnLine = byData,
+): LineId {
+  const nextOn = LINE_ORDER.filter((l) => current[l] === s.id)
+  if (nextOn.includes(s.line)) return s.line
+  if (nextOn.length) return nextOn[0]
+  if (onLine(s, s.line)) return s.line
+  return LINE_ORDER.find((l) => onLine(s, l)) ?? s.line
+}
+
+/**
+ * Each line's next stop, and which of them are open: a stop opens when its day is reached
+ * (the earliest unfinished day, or today's onboarding day if that is later).
+ */
+export function nextStops(
+  routeOrder: MapStation[],
+  done: ReadonlySet<string>,
+  calDay: number,
+  onLine: OnLine = byData,
+): { all: Partial<Record<LineId, string>>; open: Partial<Record<LineId, string>>; day: number } {
+  const all = currentByLine(routeOrder, done, onLine)
+  const day = openDay(routeOrder, done, calDay)
+  const dayOf = new Map(routeOrder.map((s) => [s.id, s.day]))
+  const open: Partial<Record<LineId, string>> = {}
+  for (const l of LINE_ORDER) {
+    const id = all[l]
+    if (id && (dayOf.get(id) ?? Infinity) <= day) open[l] = id
+  }
+  return { all, open, day }
 }
 
 export default function MapView() {
@@ -40,6 +111,34 @@ export default function MapView() {
   const syncMap = useProgressStore((s) => s.syncMap)
   const toggleTask = useProgressStore((s) => s.toggleTask)
   const completeStation = useProgressStore((s) => s.completeStation)
+  const startDate = useProgressStore((s) => s.startDate)
+  const setStartDate = useProgressStore((s) => s.setStartDate)
+
+  // The onboarding calendar: a first visit starts today.
+  // Today's date, kept fresh at midnight and when the tab comes back (a laptop waking up).
+  const [today, setToday] = useState(todayISO)
+  useEffect(() => {
+    const refresh = () => setToday(todayISO())
+    const now = new Date()
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5)
+    const timer = setTimeout(refresh, midnight.getTime() - now.getTime())
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [today])
+  useEffect(() => {
+    if (mode === 'newhire' && !startDate) setStartDate(today)
+  }, [mode, startDate, setStartDate, today])
+  const start = startDate && isValidISO(startDate) ? startDate : today
+  const calDay = useMemo(() => calendarDay(start, today), [start, today])
+
+  // The date field keeps its own draft while typing; only a complete, plausible date is saved.
+  const [draftDate, setDraftDate] = useState(start)
+  useEffect(() => setDraftDate(start), [start])
 
   // Sync map key when mapData changes
   useEffect(() => {
@@ -74,10 +173,30 @@ export default function MapView() {
 
   const doneSet = useMemo(() => new Set(done), [done])
 
-  // currentId: first not-done station in route order
-  const currentId = useMemo(() => {
-    return routeOrder.find((s) => !doneSet.has(s.id))?.id ?? null
-  }, [routeOrder, doneSet])
+  // A station is a stop on the lines it is drawn on (an interchange off a crossing sits on one).
+  const onLine = useMemo<OnLine>(() => {
+    if (!mapData) return byData
+    const placed = placedLines(computeMetroLayout(mapData.stations))
+    return (s, line) => placed.get(s.id)?.includes(line) ?? s.lines.includes(line)
+  }, [mapData])
+
+  // One next stop (and train) per line. A stop whose day has not opened waits; the panel opens
+  // on the most urgent open stop. Stops past their day and not done are late.
+  const stops = useMemo(
+    () => nextStops(routeOrder, doneSet, calDay, onLine),
+    [routeOrder, doneSet, calDay, onLine],
+  )
+  const currentIds = stops.open
+  const currentId = useMemo(() => mostUrgent(routeOrder, currentIds), [routeOrder, currentIds])
+  const currentSet = useMemo(() => new Set(Object.values(currentIds)), [currentIds])
+  const waitingIds = useMemo(
+    () => new Set(Object.values(stops.all).filter((id) => id && !currentSet.has(id)) as string[]),
+    [stops, currentSet],
+  )
+  const lateIds = useMemo(
+    () => new Set(routeOrder.filter((s) => isLate(s, doneSet, calDay)).map((s) => s.id)),
+    [routeOrder, doneSet, calDay],
+  )
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
@@ -85,6 +204,16 @@ export default function MapView() {
   useEffect(() => {
     if (currentId !== null) setSelectedId(currentId)
   }, [currentId])
+
+  // After "Mark station complete", follow that line's train to its next stop.
+  const followLine = useRef<LineId | null>(null)
+  useEffect(() => {
+    const line = followLine.current
+    if (!line) return
+    followLine.current = null
+    const next = currentIds[line] ?? currentId
+    if (next) setSelectedId(next)
+  }, [currentIds, currentId])
 
   // If selected station goes off-route after a role change, switch to current
   useEffect(() => {
@@ -128,10 +257,12 @@ export default function MapView() {
           <MapBoard
             map={mapData}
             doneIds={doneSet}
-            currentId={mode === 'newhire' ? currentId : null}
+            currentIds={mode === 'newhire' ? stops.all : NO_CURRENT}
             selectedId={selectedId}
             onSelect={setSelectedId}
             dimmedIds={dimmedIds}
+            waitingIds={mode === 'newhire' ? waitingIds : undefined}
+            lateIds={mode === 'newhire' ? lateIds : undefined}
           />
         )}
       </div>
@@ -157,6 +288,27 @@ export default function MapView() {
           <>
             {/* Role picker */}
             <RolePicker value={role} onChange={setRole} />
+
+            {/* Onboarding calendar: start date and today's onboarding day */}
+            <div className="start-row">
+              <label className="start-label">
+                Start date
+                <input
+                  type="date"
+                  className="start-input"
+                  value={draftDate}
+                  onChange={(e) => {
+                    setDraftDate(e.target.value)
+                    if (isValidISO(e.target.value)) setStartDate(e.target.value)
+                  }}
+                  onBlur={() => setDraftDate(start)}
+                />
+              </label>
+              <p className="start-day">
+                Today is <strong>Day {calDay}</strong>
+                {lateIds.size > 0 && <span className="start-late"> · {lateIds.size} late</span>}
+              </p>
+            </div>
 
             {/* Progress bar */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -277,19 +429,47 @@ export default function MapView() {
                 stopIndex={routeOrder.findIndex((s) => s.id === selectedStation.id) + 1}
                 stopCount={routeOrder.length}
                 isDone={doneSet.has(selectedStation.id)}
-                isCurrent={selectedStation.id === currentId}
+                isCurrent={currentSet.has(selectedStation.id)}
+                opensOnDay={waitingIds.has(selectedStation.id) ? selectedStation.day : null}
+                isLate={lateIds.has(selectedStation.id)}
                 checked={
                   checked[selectedStation.id] ?? Array(selectedStation.tasks.length).fill(false)
                 }
                 onToggle={(i) => toggleTask(selectedStation.id, i, selectedStation.tasks.length)}
-                onComplete={() => completeStation(selectedStation.id)}
+                onComplete={() => {
+                  followLine.current = panelLine(selectedStation, currentIds, onLine)
+                  completeStation(selectedStation.id)
+                }}
                 nextName={(() => {
-                  const i = routeOrder.findIndex((s) => s.id === selectedStation.id)
-                  const next = routeOrder.slice(i + 1).find((s) => !doneSet.has(s.id))
-                  return next?.name ?? null
+                  // Where the panel goes after this one: this line's next stop if it is open,
+                  // else the most urgent open stop; null only when nothing is left.
+                  const line = panelLine(selectedStation, currentIds, onLine)
+                  const after = new Set(doneSet).add(selectedStation.id)
+                  const { open } = nextStops(routeOrder, after, calDay, onLine)
+                  const id = open[line] ?? mostUrgent(routeOrder, open)
+                  return routeOrder.find((s) => s.id === id)?.name ?? null
                 })()}
-                currentName={routeOrder.find((s) => s.id === currentId)?.name ?? null}
-                onGoToCurrent={currentId ? () => setSelectedId(currentId) : undefined}
+                {...(() => {
+                  // A waiting stop: point to today's most urgent open stop. A locked stop: name
+                  // the stop it comes after on its line (that stop may itself be waiting).
+                  if (waitingIds.has(selectedStation.id)) {
+                    const id = currentId
+                    return {
+                      currentName: null,
+                      goToLabel: "Go to today's next stop",
+                      onGoToCurrent: id ? () => setSelectedId(id) : undefined,
+                    }
+                  }
+                  const line = panelLine(selectedStation, currentIds, onLine)
+                  const id = stops.all[line] ?? currentId
+                  const st = routeOrder.find((s) => s.id === id)
+                  return {
+                    currentName: st?.name ?? null,
+                    blockerOpensDay: id && waitingIds.has(id) ? (st?.day ?? null) : null,
+                    goToLabel: st ? `Go to ${st.label || st.name}` : 'Go to current station',
+                    onGoToCurrent: id ? () => setSelectedId(id) : undefined,
+                  }
+                })()}
               />
             )}
 

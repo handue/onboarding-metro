@@ -2,8 +2,8 @@
 
 **Model:** granite3.3:8b  
 **Provider:** ollama  
-**Map generated at:** 2026-11-25T07:17:37.499436+00:00  
-**Evaluated at:** 2026-11-25T07:18:01.740300+00:00  
+**Map generated at:** 2026-11-25T08:11:12.559158+00:00  
+**Evaluated at:** 2026-11-25T08:11:42.643509+00:00  
 
 ## Metrics
 
@@ -14,11 +14,11 @@
 | Matched | 14 | — |
 | Precision | 0.7 | 14/20 |
 | Recall | 0.778 | 14/18 |
-| Line accuracy | 0.786 | over 14 matched |
+| Line accuracy | 0.857 | over 14 matched |
 | Day exact | 0.786 | over 14 matched |
 | Conflict recall | 0.667 | 4 flagged |
 | Conflict precision | 0.5 | 2/4 |
-| Sources verified (≥90) | 31/34 | — |
+| Sources verified (≥90) | 33/34 | — |
 | Flagged for review | 0 | — |
 | Coverage (task appears anywhere on the map) | 0.944 | 17/18 |
 

@@ -485,17 +485,30 @@ def _build_station(
 # ---------------------------------------------------------------------------
 
 
-def _score_host(ov_group: dict, host: dict) -> float:
+def _score_host(ov_group: dict, host: dict, ov_docs: set[str]) -> float:
     """Return a relatedness score between an overflow group and a kept station.
 
-    score = 3 if same primary line
+    score = +1.5 if same primary line
+           + 2   if any host source doc is among the overflow group's member docs
            + number of shared significant words between
              (host name + topic_key) and (group name + topic_key)
            + token_set_ratio(host name, group name) / 50
+
+    Parameters
+    ----------
+    ov_group:
+        The overflow group dict (must have ``name``, ``line``, ``topic_key``).
+    host:
+        A kept station dict (must have ``name``, ``line``, ``topic_key``, ``sources``).
+    ov_docs:
+        Set of ``_doc`` values from the overflow group's members, pre-computed
+        once per group by :func:`_find_host`.
     """
     score: float = 0.0
     if host.get("line") == ov_group.get("line"):
-        score += 3.0
+        score += 1.5
+    if any(s.get("doc") in ov_docs for s in host.get("sources", [])):
+        score += 2.0
     host_words = _significant_words(host.get("name", "") + " " + host.get("topic_key", ""))
     ov_words = _significant_words(ov_group.get("name", "") + " " + ov_group.get("topic_key", ""))
     score += len(host_words & ov_words)
@@ -516,11 +529,17 @@ def _find_host(ov_group: dict, stations: list[dict], stations_by_id: dict[str, A
     best_score: float = -1.0
     best_day_diff: int = 999
     ov_day = _group_day(ov_group, stations_by_id)
+    # Compute member docs once; passed to _score_host to detect shared documents.
+    ov_docs: set[str] = {
+        stations_by_id[m]["_doc"]
+        for m in ov_group.get("members", [])
+        if m in stations_by_id and stations_by_id[m].get("_doc")
+    }
 
     for idx, station in enumerate(stations):
         if len(station.get("tasks", [])) >= _MAX_TASKS:
             continue  # host is full
-        score = _score_host(ov_group, station)
+        score = _score_host(ov_group, station, ov_docs)
         day_diff = abs(station.get("day", 5) - ov_day)
         if score > best_score or (score == best_score and day_diff < best_day_diff):
             best_score = score

@@ -8,7 +8,7 @@ A new hire gets a handbook, an IT setup guide, a security policy, a benefits she
 
 1. **What do I need to do?** Every task in every guide is pulled out: accounts to set up, people to meet, policies to sign. Each one links back to the page it came from.
 2. **In what order?** Tasks are sorted by day across the first two weeks and filtered to the new hire's role. Tasks that appear in several guides are merged into one step.
-3. **Step by step.** The route is drawn as a subway map with three lines (**Tools**, **People** and **Policies**). The new hire works through it one station at a time, ticking off tasks, and always sees what comes next.
+3. **Step by step.** The route is drawn as a subway map with three lines (**Tools**, **People** and **Policies**). Each line has its own train, sitting on that line's next stop, so IT setup, meeting people and policy training run in parallel. The route opens day by day: a stop whose day has not come yet waits, and a stop left past its day gets a red flag, counted from the new hire's start date in business days.
 
 Where two guides disagree (say, two-factor setup "on Day 1" in one and "within the first week" in another), the app flags it so HR can settle it before anyone follows the wrong rule.
 
@@ -25,11 +25,11 @@ Built with **IBM Bob** as the primary development tool, **IBM Granite** for docu
 | Who | What they see |
 |---|---|
 | **HR / Admin** | Upload the company's PDFs (or use the samples) → watch Docling parse and Granite extract each document live → review a proposed route: conflicts side by side with both quotes, items the AI is unsure about, and what the AI did → publish. |
-| **New hire** | Pick a role (Engineer, Designer or Sales) → follow the route station by station. Each station lists its tasks and the quote, document and page each one came from, with a **View original** link that opens the PDF at that page. Progress is saved. |
+| **New hire** | Pick a role (Engineer, Designer or Sales) and a start date → follow the route day by day, one train per line; late stops are flagged. Each station lists its tasks and the quote, document and page each one came from, with a **View original** link that opens the PDF at that page. Progress is saved. |
 
 | HR settles a conflict | The new hire follows the route |
 |---|---|
-| ![Two guides disagree on the 2FA deadline; both quotes side by side with View original](docs/screenshots/conflict.png) | ![Engineer route: current station, HR's decision, and the tasks to tick off](docs/screenshots/new-hire.png) |
+| ![Two guides disagree on the 2FA deadline; both quotes side by side with View original](docs/screenshots/conflict.png) | ![Engineer route: one train per line on its next stop, a Day 2 stop waiting, HR's decision, and the tasks to tick off](docs/screenshots/new-hire.png) |
 
 The upload screen with the five sample guides: [docs/screenshots/upload.png](docs/screenshots/upload.png).
 
@@ -64,12 +64,12 @@ The five sample documents describe a fictional company, Northwind Labs. They com
 
 | Measure | Result |
 |---|---|
-| Expected tasks that appear on the map | **17 of 18** |
-| Planted conflicts caught | **2 of 3** (4 flagged, 2 correct; the leave-notice conflict is missed) |
-| Quotes verified against the cited page (≥ 90% match) | 31 of 34 |
-| Stations flagged for human review | 0 stations (2 tasks were flagged while reading) |
+| Expected tasks that appear on the map | **17–18 of 18** |
+| Planted conflicts caught | **2–3 of 3** (the leave-notice conflict was caught in one of three runs) |
+| Quotes verified against the cited page (≥ 90% match) | **97%** (98 of 101 across the three runs) |
+| Stations flagged for human review | 0 stations |
 
-*Model: `granite3.3:8b` through Ollama with a fixed seed, three runs on 2026-11-24 with identical results.* The prompt asks Granite to copy one sentence or list item exactly, without words from headings; each quote is then checked against its page, and the app shows the page's own words (joined by "…" when a quote spans several sentences) instead of the model's copy. Quotes that add words not on the page stay flagged. Uploaded company documents have no answer key, so they are never scored. The app shows the flagged items and the sources instead.
+*Model: `granite3.3:8b` through Ollama with a fixed seed; three runs on 2026-11-25. Local runs still vary slightly, so the table gives the range.* The prompt asks Granite to copy one sentence or list item exactly, without words from headings; each quote is then checked against its page, and the app shows the page's own words (joined by "…" when a quote spans several sentences) instead of the model's copy. Quotes that add words not on the page stay flagged. Uploaded company documents have no answer key, so they are never scored. The app shows the flagged items and the sources instead.
 
 ---
 
@@ -136,7 +136,7 @@ On the first screen, choose **Use sample documents** or **Upload your PDFs** (up
 ## Tests
 
 ```bash
-backend/.venv/bin/pytest backend/          # 180 tests
+backend/.venv/bin/pytest backend/          # 184 tests
 backend/.venv/bin/ruff check backend/
 (cd frontend && npx vitest run)            # 53 tests
 (cd frontend && npm run lint && npm run build)

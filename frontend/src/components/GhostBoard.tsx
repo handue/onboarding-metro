@@ -191,7 +191,7 @@ export default function GhostBoard({
           <>
             {[
               { label: 'To do', shape: 'todo' },
-              { label: 'You are here', shape: 'current' },
+              { label: 'Next stop', shape: 'current' },
               { label: 'Done', shape: 'done' },
               { label: 'Interchange', shape: 'interchange' },
             ].map(({ label, shape }) => (

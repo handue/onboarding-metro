@@ -4,29 +4,39 @@
  * - Ghost / processing: the three fixed lines as a dotted ghost route; each line draws in as the
  *   real pipeline advances (`draw` fractions come from backend events, never from a timer).
  * - Map: stations placed by `computeMetroLayout`, real buttons with state, labels by compass side,
- *   interchanges at line crossings, a train that rides the line to the next stop on completion.
+ *   interchanges at line crossings, and one train per line that waits before that line's next
+ *   stop and rides along its own line when a stop is completed.
  */
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   BOARD_H,
   BOARD_W,
   LINE_NAMES,
+  LINE_ORDER,
   computeMetroLayout,
-  trainRoute,
+  lineRide,
+  lineRideInto,
+  parkAt,
   type LinePath,
   type StationPlacement,
 } from '../layout/metroLayout'
 import type { LineId, MapData } from '../types/map'
 import MapKey from './MapKey'
+import LateFlag from './LateFlag'
 
 export interface MapBoardProps {
   map?: MapData | null
   doneIds?: ReadonlySet<string>
-  currentId?: string | null
+  /** Each line's next stop (new-hire view); each line has its own train. */
+  currentIds?: Partial<Record<LineId, string>>
   selectedId?: string | null
   onSelect?: (id: string) => void
   dimmedIds?: ReadonlySet<string>
+  /** Next stops whose day has not opened yet: the stop is not lit and its train waits. */
+  waitingIds?: ReadonlySet<string>
+  /** Stations past their day and not done: a red Late flag. */
+  lateIds?: ReadonlySet<string>
   /** How much of each line is drawn, 0..1. Defaults to fully drawn when a map is shown. */
   draw?: Partial<Record<LineId, number>>
 }
@@ -38,10 +48,31 @@ const LINE_COLOR: Record<LineId, string> = {
 }
 
 const EMPTY: ReadonlySet<string> = new Set()
+const NO_CURRENT: Partial<Record<LineId, string>> = {}
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+/** The point a fraction u of the way along a sampled route, by distance travelled and
+ * interpolated between samples, so the train glides at an even pace instead of stepping. */
+function along(pts: { x: number; y: number; angle: number }[], u: number) {
+  if (pts.length < 2) return pts[0]
+  const cum = [0]
+  for (let i = 1; i < pts.length; i++)
+    cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y))
+  const target = clamp(u, 0, 1) * cum[cum.length - 1]
+  let i = 1
+  while (i < pts.length - 1 && cum[i] < target) i++
+  const a = pts[i - 1]
+  const b = pts[i]
+  const seg = cum[i] - cum[i - 1]
+  const k = seg > 0 ? (target - cum[i - 1]) / seg : 1
+  let turn = b.angle - a.angle
+  if (turn > 180) turn -= 360
+  if (turn < -180) turn += 360
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, angle: a.angle + turn * k }
+}
+
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
   typeof window.matchMedia === 'function' &&
@@ -71,10 +102,12 @@ function buildAriaLabel(
 export default function MapBoard({
   map = null,
   doneIds = EMPTY,
-  currentId = null,
+  currentIds = NO_CURRENT,
   selectedId = null,
   onSelect,
   dimmedIds = EMPTY,
+  waitingIds = EMPTY,
+  lateIds = EMPTY,
   draw,
 }: MapBoardProps) {
   // The layout (line shapes included) is decided from the map's own stations; with no map yet,
@@ -129,59 +162,191 @@ export default function MapBoard({
     return () => clearTimeout(t)
   }, [mapKey])
 
-  /* ---------------------------------------------------- stamp + train ride */
+  /* ---------------------------------------------------- stamp + trains */
   const prevDone = useRef<ReadonlySet<string>>(doneIds)
-  const prevCurrent = useRef<string | null>(currentId)
+  const prevCurrent = useRef<Partial<Record<LineId, string>>>(currentIds)
   const [justDone, setJustDone] = useState<string | null>(null)
-  const trainRef = useRef<HTMLDivElement | null>(null)
+  const stampTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const trainRefs = useRef<Partial<Record<LineId, HTMLDivElement | null>>>({})
+  const rides = useRef<Partial<Record<LineId, number>>>({})
+  const trainAt = useRef<Partial<Record<LineId, { x: number; y: number; angle: number }>>>({})
+  const currentSet = useMemo(() => new Set(Object.values(currentIds)), [currentIds])
+  // Latest values for ride callbacks that finish after later renders.
+  const latest = useRef({ currentIds, waitingIds })
+  useLayoutEffect(() => {
+    latest.current = { currentIds, waitingIds }
+  })
+  // Trains wait until the lines have drawn in and the stations have popped in.
+  const showTrains = Boolean(map) && drawnIn && !entering
+  const dockedIds = useMemo(() => {
+    // Stations a train sits on exactly (not a shared interchange, where trains pull back).
+    const seen = new Map<string, number>()
+    for (const id of Object.values(currentIds)) if (id) seen.set(id, (seen.get(id) ?? 0) + 1)
+    return new Set(showTrains ? [...seen].filter(([, n]) => n === 1).map(([id]) => id) : [])
+  }, [currentIds, showTrains])
 
-  useEffect(() => {
+  // The train is a fixed 36 px long while the board scales, so the parking distance is set in
+  // pixels (half a train + an interchange dot + a little air) and converted to board units.
+  const canvasRef = useRef<HTMLDivElement | null>(null)
+  const [pxPerUnit, setPxPerUnit] = useState(1)
+  useLayoutEffect(() => {
+    const el = canvasRef.current
+    if (!el) return
+    const measure = () => setPxPerUnit(el.clientWidth > 0 ? el.clientWidth / BOARD_W : 1)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  // Where a train stops: exactly on its station. When two lines' trains wait at the same
+  // interchange, each pulls back a little on its own line so both stay visible (never more
+  // than ~half the gap back to the previous stop).
+  const backFor = useMemo(() => {
+    const shared = new Set<string>()
+    const seen = new Set<string>()
+    for (const id of Object.values(currentIds)) {
+      if (!id) continue
+      if (seen.has(id)) shared.add(id)
+      seen.add(id)
+    }
+    const want = clamp(26 / pxPerUnit, 18, 60)
+    const offsetsOn = new Map<LineId, number[]>()
+    for (const l of LINE_ORDER)
+      offsetsOn.set(
+        l,
+        (layout?.stations ?? [])
+          .map((p) => p.offsets[l])
+          .filter((v): v is number => v !== undefined)
+          .sort((x, y) => x - y),
+      )
+    return (lineId: LineId, place: StationPlacement) => {
+      if (!shared.has(place.id)) return 0
+      const s = place.offsets[lineId]
+      if (s === undefined) return want
+      const prev = offsetsOn
+        .get(lineId)!
+        .filter((v) => v < s - 0.5)
+        .pop()
+      return prev === undefined ? want : Math.min(want, Math.max(12, (s - prev) * 0.55))
+    }
+  }, [layout, pxPerUnit, currentIds])
+
+  const putTrain = (lineId: LineId, p: { x: number; y: number; angle: number }) => {
+    const train = trainRefs.current[lineId]
+    if (!train) return
+    trainAt.current[lineId] = p
+    train.style.left = pct(p.x, BOARD_W)
+    train.style.top = pct(p.y, BOARD_H)
+    train.style.setProperty('--rot', `${p.angle}deg`)
+  }
+
+  // On completion: stamp the station, and every line whose next stop it was rides on (to its
+  // new next stop, or into the station when it was the line's last stop). Each line rides on its
+  // own, so a second completion never cuts another line's ride short.
+  // Runs before the parking step below, so a riding train never flashes at its destination.
+  useLayoutEffect(() => {
     const newly = [...doneIds].find((id) => !prevDone.current.has(id)) ?? null
-    const from = prevCurrent.current
+    const before = prevCurrent.current
     prevDone.current = doneIds
-    prevCurrent.current = currentId
+    prevCurrent.current = currentIds
     if (!newly) return
 
     setJustDone(newly)
-    const stampTimer = setTimeout(() => setJustDone(null), 900)
+    clearTimeout(stampTimer.current)
+    stampTimer.current = setTimeout(() => setJustDone(null), 900)
+    if (!showTrains) return
 
-    const a = from ? placeById.get(from) : undefined
-    const b = currentId ? placeById.get(currentId) : undefined
-    const train = trainRef.current
-    let raf = 0
-    if (a && b && train && from === newly) {
-      const pts = trainRoute(fullLayout, a, b)
+    for (const lineId of LINE_ORDER) {
+      const fromId = before[lineId]
+      const toId = currentIds[lineId]
+      if (fromId !== newly) continue
+      const a = placeById.get(fromId)
+      const b = toId ? placeById.get(toId) : undefined
+      if (!a) continue
+      const last = !b
+      const route = b
+        ? lineRide(fullLayout, lineId, a, b, backFor(lineId, a), backFor(lineId, b))
+        : lineRideInto(fullLayout, lineId, a, backFor(lineId, a))
+      if (route.length < 2) continue
+      // A train starts from where it is now (riding, or pulled back at a shared interchange),
+      // never with a jump.
+      const running = rides.current[lineId]
+      const here = trainAt.current[lineId]
+      if (running !== undefined) cancelAnimationFrame(running)
+      const pts =
+        here && Math.hypot(here.x - route[0].x, here.y - route[0].y) > 0.5
+          ? [here, ...route]
+          : route
       const total = pts.reduce(
         (sum, p, i) => (i ? sum + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0),
         0,
       )
-      const place = (u: number) => {
-        const p = pts[Math.min(pts.length - 1, Math.round(u * (pts.length - 1)))]
-        train.style.left = pct(p.x, BOARD_W)
-        train.style.top = pct(p.y, BOARD_H)
-        train.style.setProperty('--rot', `${p.angle}deg`)
-      }
-      place(0)
-      train.classList.add('is-on')
+      putTrain(lineId, pts[0])
+      trainRefs.current[lineId]?.classList.remove('glide')
+      trainRefs.current[lineId]?.classList.add('is-on')
       const duration = reducedMotion() ? 300 : clamp(total / 380, 0.9, 2.6) * 1000
-      const t0 = performance.now()
+      // Time the ride from its first frame's own timestamp, so the ride never mixes two clocks.
+      let t0: number | null = null
       const frame = (now: number) => {
+        if (t0 === null) t0 = now
         const t = clamp((now - t0) / duration, 0, 1)
-        place(reducedMotion() ? 1 : easeInOut(t))
-        if (t < 1) raf = requestAnimationFrame(frame)
-        else train.classList.remove('is-on')
+        const u = reducedMotion() ? 1 : easeInOut(t)
+        putTrain(lineId, along(pts, u))
+        if (t < 1) {
+          rides.current[lineId] = requestAnimationFrame(frame)
+          return
+        }
+        delete rides.current[lineId]
+        const train = trainRefs.current[lineId]
+        // The line is finished: the train fades out at its last station.
+        if (last) train?.classList.remove('is-on')
+        // Arrived at a stop whose day has not opened: the train waits, dimmed.
+        const at = latest.current.currentIds[lineId]
+        train?.classList.toggle('is-waiting', at !== undefined && latest.current.waitingIds.has(at))
       }
-      raf = requestAnimationFrame(frame)
+      rides.current[lineId] = requestAnimationFrame(frame)
     }
+  }, [doneIds, currentIds, placeById, fullLayout, backFor, showTrains])
+
+  // Park each line's train just before that line's next stop (unless it is riding).
+  useLayoutEffect(() => {
+    for (const lineId of LINE_ORDER) {
+      const train = trainRefs.current[lineId]
+      if (!train || rides.current[lineId] !== undefined) continue
+      const id = currentIds[lineId]
+      const place = id ? placeById.get(id) : undefined
+      const p =
+        place && showTrains ? parkAt(fullLayout, place, lineId, backFor(lineId, place)) : null
+      if (!p) {
+        train.classList.remove('is-on')
+        continue
+      }
+      // A train already on the board glides to a new spot (e.g. pulling back when another line's
+      // train arrives at the same interchange) instead of jumping.
+      train.classList.toggle('glide', train.classList.contains('is-on'))
+      putTrain(lineId, p)
+      train.classList.add('is-on')
+      train.classList.toggle('is-waiting', id !== undefined && waitingIds.has(id))
+    }
+  }, [currentIds, placeById, fullLayout, backFor, showTrains, waitingIds])
+
+  // A new map (or leaving the board) stops every ride.
+  useEffect(() => {
+    const running = rides.current
     return () => {
-      clearTimeout(stampTimer)
-      cancelAnimationFrame(raf)
+      for (const l of LINE_ORDER) {
+        if (running[l] !== undefined) cancelAnimationFrame(running[l]!)
+        delete running[l]
+      }
     }
-  }, [doneIds, currentId, placeById, fullLayout])
+  }, [fullLayout])
+  useEffect(() => () => clearTimeout(stampTimer.current), [])
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      <div className={`board-canvas${entering ? ' is-entering' : ''}`}>
+      <div className={`board-canvas${entering ? ' is-entering' : ''}`} ref={canvasRef}>
         <svg
           className="routes"
           viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
@@ -227,13 +392,31 @@ export default function MapBoard({
           </span>
         ))}
 
+        {/* One train per line; it stops on its station, so it is drawn above the station dots. */}
+        {LINE_ORDER.map((lineId) => (
+          <div
+            key={lineId}
+            className={`train train-${lineId}`}
+            ref={(el) => {
+              trainRefs.current[lineId] = el
+            }}
+            aria-hidden="true"
+          >
+            <span />
+            <span />
+            <span />
+          </div>
+        ))}
+
         {layout && (
           <div className="stations">
             {layout.stations.map((p, i) => {
               const st = byId.get(p.id)
               if (!st) return null
               const isDone = doneIds.has(p.id)
-              const isCurrent = p.id === currentId
+              const isWaiting = currentSet.has(p.id) && waitingIds.has(p.id)
+              const isCurrent = currentSet.has(p.id) && !isWaiting
+              const isLate = lateIds.has(p.id)
               const isOff = dimmedIds.has(p.id)
               const c1 = LINE_COLOR[p.lines[0] ?? p.lineId]
               const c2 = LINE_COLOR[p.lines[1] ?? p.lines[0] ?? p.lineId]
@@ -242,6 +425,9 @@ export default function MapBoard({
                 `l-${p.side}`,
                 p.isInterchange ? 'is-xfer' : '',
                 isDone ? 'is-done' : isCurrent ? 'is-current' : 'is-todo',
+                isWaiting ? 'is-waiting' : '',
+                isLate ? 'is-late' : '',
+                dockedIds.has(p.id) ? 'has-train' : '',
                 p.id === selectedId ? 'is-selected' : '',
                 justDone === p.id ? 'just-done' : '',
                 isOff ? 'is-off' : '',
@@ -264,22 +450,35 @@ export default function MapBoard({
                       '--c2': c2,
                     } as CSSProperties
                   }
-                  aria-label={buildAriaLabel(
-                    st.name,
-                    st.day,
-                    p.lineId,
-                    p.isInterchange,
-                    isDone,
-                    isCurrent,
-                    st.status,
-                    isOff,
-                  )}
+                  aria-label={
+                    buildAriaLabel(
+                      st.name,
+                      st.day,
+                      p.lineId,
+                      p.isInterchange,
+                      isDone,
+                      isCurrent,
+                      st.status,
+                      isOff,
+                    ) +
+                    (isWaiting ? `, opens on Day ${st.day}` : '') +
+                    (isLate ? ', late' : '')
+                  }
                   aria-pressed={p.id === selectedId}
                   aria-disabled={isOff || undefined}
                   disabled={isOff}
                   onClick={() => onSelect?.(p.id)}
                 >
                   <span className="stn-dot" aria-hidden="true" />
+                  {isLate && (
+                    <span
+                      className="stn-late"
+                      aria-hidden="true"
+                      title={`Late: due by Day ${st.day}`}
+                    >
+                      <LateFlag />
+                    </span>
+                  )}
                   {flag && (
                     <span
                       className="stn-flag"
@@ -293,19 +492,14 @@ export default function MapBoard({
                     <span className="stn-name" title={st.name}>
                       {st.label || st.name}
                     </span>
-                    <span className="stn-here">You are here</span>
+                    <span className="stn-here">Next stop</span>
+                    <span className="stn-day">Day {st.day}</span>
                   </span>
                 </button>
               )
             })}
           </div>
         )}
-
-        <div className="train" ref={trainRef} aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
       </div>
 
       {/* Map key: below the diagram so it never covers stations */}

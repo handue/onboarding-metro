@@ -848,3 +848,147 @@ def test_make_label_cleans_role_prefixes_and_joined_tasks(label, name, expected)
     from pipeline.merge import make_label
 
     assert make_label(label, name) == expected
+
+
+# ---------------------------------------------------------------------------
+# 18. Overflow group prefers host from the same document
+# ---------------------------------------------------------------------------
+
+
+def test_overflow_prefers_host_from_same_document():
+    """'Understand Leave Policy' (Benefits_Overview.pdf) is folded into
+    'Complete Benefits Enrollment' (Benefits_Overview.pdf source) rather than
+    'Complete Security Awareness Training' (Employee_Handbook + Security_Policy).
+    Both candidates are on the policies line.
+    """
+    _DOC_BENEFITS = "Benefits_Overview.pdf"
+    _DOC_HANDBOOK = "Employee_Handbook.pdf"
+    _DOC_SECURITY = "Security_Policy.pdf"
+
+    # Kept station 1: security training — sources from two other PDFs
+    security_st = {
+        "name": "Complete Security Awareness Training",
+        "line": "policies",
+        "day": 3,
+        "topic_key": "security_awareness_training",
+        "roles": ["All"],
+        "tasks": ["Read security policy", "Sign acknowledgement"],
+        "quote": "Complete security awareness training in your first week.",
+        "page": 1,
+        "status": "ok",
+        "review_reason": None,
+        "match": 90,
+    }
+
+    # Kept station 2: benefits enrollment — source from Benefits_Overview.pdf
+    benefits_st = {
+        "name": "Complete Benefits Enrollment",
+        "line": "policies",
+        "day": 5,
+        "topic_key": "benefits_enrollment",
+        "roles": ["All"],
+        "tasks": ["Choose health plan", "Submit enrollment form"],
+        "quote": "Complete your benefits enrollment by the end of week 1.",
+        "page": 2,
+        "status": "ok",
+        "review_reason": None,
+        "match": 92,
+    }
+
+    # 18 filler kept stations (tools line, 3 tasks each so they rank before
+    # leave_policy which has 2 tasks) so total kept == 20
+    filler_stations = [
+        {
+            "name": f"Tools Task {i}",
+            "line": "tools",
+            "day": 2,
+            "topic_key": f"tools_task_{i}",
+            "roles": ["All"],
+            "tasks": [f"Tools step {i} A", f"Tools step {i} B", f"Tools step {i} C"],
+            "quote": f"Set up tools step {i}.",
+            "page": 1,
+            "status": "ok",
+            "review_reason": None,
+            "match": 90,
+        }
+        for i in range(18)
+    ]
+
+    # Overflow station: leave policy, comes from Benefits_Overview.pdf
+    leave_st = {
+        "name": "Understand Leave Policy",
+        "line": "policies",
+        "day": 7,
+        "topic_key": "leave_policy",
+        "roles": ["All"],
+        "tasks": ["Read leave policy", "Know PTO balance"],
+        "quote": "Review the leave policy in the Benefits Overview.",
+        "page": 3,
+        "status": "ok",
+        "review_reason": None,
+        "match": 88,
+    }
+
+    # Doc layout:
+    #   doc0 (Employee_Handbook.pdf)  → security_st  (index 0)
+    #   doc1 (Security_Policy.pdf)    → security_st duplicate source (index 0)
+    #   doc2 (Benefits_Overview.pdf)  → benefits_st (index 0), leave_st (index 1)
+    doc_results = [
+        {"filename": _DOC_HANDBOOK, "status": "ok", "stations": [security_st]},
+        {"filename": _DOC_SECURITY, "status": "ok", "stations": [security_st]},
+        {
+            "filename": _DOC_BENEFITS,
+            "status": "ok",
+            "stations": [benefits_st] + filler_stations + [leave_st],
+        },
+    ]
+    stations_by_id = build_stations_by_id(doc_results)
+
+    # Groups: security uses members from doc0 + doc1; benefits + fillers from doc2
+    groups = [
+        {
+            "topic_key": "security_awareness_training",
+            "name": "Complete Security Awareness Training",
+            "line": "policies",
+            "members": ["d0s0", "d1s0"],  # Employee_Handbook + Security_Policy
+        },
+        {
+            "topic_key": "benefits_enrollment",
+            "name": "Complete Benefits Enrollment",
+            "line": "policies",
+            "members": ["d2s0"],  # Benefits_Overview
+        },
+    ]
+    # 18 filler groups (tools, doc2 stations d2s1..d2s18)
+    for i in range(18):
+        groups.append(
+            {
+                "topic_key": f"tools_task_{i}",
+                "name": f"Tools Task {i}",
+                "line": "tools",
+                "members": [f"d2s{i + 1}"],
+            }
+        )
+    # Overflow group: leave policy (doc2, station index 19)
+    groups.append(
+        {
+            "topic_key": "leave_policy",
+            "name": "Understand Leave Policy",
+            "line": "policies",
+            "members": ["d2s19"],  # Benefits_Overview
+        }
+    )
+
+    map_data, dropped, absorbed = build_map(groups, stations_by_id, _provider)
+
+    assert len(map_data["stations"]) == 20
+    assert len(dropped) == 0
+    assert len(absorbed) == 1
+
+    leave_entry = absorbed[0]
+    assert leave_entry["name"] == "Understand Leave Policy"
+    host_station = next(s for s in map_data["stations"] if s["id"] == leave_entry["into"])
+    assert (
+        host_station["name"] == "Complete Benefits Enrollment"
+    ), f"Expected 'Complete Benefits Enrollment' but got '{host_station['name']}'"
+    assert_valid_map(map_data)

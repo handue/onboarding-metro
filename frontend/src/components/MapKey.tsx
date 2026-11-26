@@ -3,6 +3,7 @@
  */
 
 import type { CSSProperties } from 'react'
+import LateFlag from './LateFlag'
 
 const LINES = [
   { id: 'tools', name: 'Tools' },
@@ -31,11 +32,15 @@ export default function MapKey({ linesOnly = false }: { linesOnly?: boolean }) {
           </li>
           <li>
             <span className="key-dot k-current" />
-            You are here
+            Next stop
           </li>
           <li>
             <span className="key-dot k-done" />
             Done
+          </li>
+          <li>
+            <LateFlag className="key-flag" />
+            Late
           </li>
         </>
       )}

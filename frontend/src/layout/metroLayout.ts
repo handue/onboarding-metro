@@ -547,3 +547,74 @@ export function trainRoute(
     angle,
   }))
 }
+
+/* ------------------------------------------------------------------ one train per line */
+
+/** How far before its next stop a parked train waits on the track. */
+export const PARK_BACK = 38
+
+function pathOf(layout: MetroLayout, lineId: LineId): LinePath | undefined {
+  return layout.lines.find((l) => l.lineId === lineId)
+}
+
+/** Like pointAt, but before the line's start it carries on straight back (the train's depot). */
+function trackAt(path: LinePath, s: number): { x: number; y: number; angle: number } {
+  if (s >= 0) return pointAt(path, s)
+  const a = pointAt(path, 0)
+  const rad = (a.angle * Math.PI) / 180
+  return { x: a.x + Math.cos(rad) * s, y: a.y + Math.sin(rad) * s, angle: a.angle }
+}
+
+/** Where a line's train waits: on that line, `back` units before the station. */
+export function parkAt(
+  layout: MetroLayout,
+  place: StationPlacement,
+  lineId: LineId,
+  back = PARK_BACK,
+): { x: number; y: number; angle: number } | null {
+  const path = pathOf(layout, lineId)
+  const s = place.offsets[lineId]
+  if (!path || s === undefined) return null
+  return trackAt(path, s - back)
+}
+
+function rideBetween(path: LinePath, s0: number, s1: number) {
+  const n = Math.max(2, Math.ceil(Math.abs(s1 - s0) / 6))
+  return Array.from({ length: n + 1 }, (_, i) => trackAt(path, s0 + ((s1 - s0) * i) / n))
+}
+
+/** Points along one line from the parked spot at `from` to the parked spot at `to`. */
+export function lineRide(
+  layout: MetroLayout,
+  lineId: LineId,
+  from: StationPlacement,
+  to: StationPlacement,
+  backFrom = PARK_BACK,
+  backTo = PARK_BACK,
+): { x: number; y: number; angle: number }[] {
+  const path = pathOf(layout, lineId)
+  const a = from.offsets[lineId]
+  const b = to.offsets[lineId]
+  if (!path || a === undefined || b === undefined) return []
+  return rideBetween(path, a - backFrom, b - backTo)
+}
+
+/** Points from the parked spot at `place` into the station itself (a line's last stop). */
+export function lineRideInto(
+  layout: MetroLayout,
+  lineId: LineId,
+  place: StationPlacement,
+  back = PARK_BACK,
+): { x: number; y: number; angle: number }[] {
+  const path = pathOf(layout, lineId)
+  const a = place.offsets[lineId]
+  if (!path || a === undefined) return []
+  return rideBetween(path, a - back, a)
+}
+
+/** The lines each station is actually drawn on (its primary line, plus a crossing it anchors). */
+export function placedLines(layout: MetroLayout): Map<string, LineId[]> {
+  return new Map(
+    layout.stations.map((p) => [p.id, LINE_ORDER.filter((l) => p.offsets[l] !== undefined)]),
+  )
+}

@@ -178,3 +178,72 @@ def test_source_text_drops_end_of_previous_sentence() -> None:
     assert result["match"] >= 90
     assert result["source_text"] is not None
     assert not result["source_text"].startswith("walkthrough")
+
+
+# ---------------------------------------------------------------------------
+# Lead-in comma splitting tests
+# ---------------------------------------------------------------------------
+
+
+def test_heading_comma_lead_in_matches() -> None:
+    """Heading + comma + sentence: 'Within 10 Business Days, complete...' → match >= 90."""
+    page_texts = [
+        {
+            "page": 1,
+            "text": (
+                "Within 10 Business Days\n"
+                "Complete the design system walkthrough if you are a Designer."
+            ),
+        }
+    ]
+    quote = (
+        "Within 10 Business Days, complete the design system walkthrough " "if you are a Designer."
+    )
+    result = quote_match(quote, page_texts, page=1)
+    assert result["match"] >= 90, f"Expected >= 90, got {result['match']}"
+    assert result["source_text"] is not None
+    assert "Within 10 Business Days" in result["source_text"]
+    assert "Complete the design system walkthrough" in result["source_text"]
+
+
+def test_heading_comma_wrong_lead_in_stays_low() -> None:
+    """Wrong lead-in before comma that is not on the page → match < 90.
+
+    Uses 'Before Starting Your Role' — clearly absent from the page so both
+    the lead-in segment and the whole-quote score fall below 90.
+    """
+    page_texts = [
+        {
+            "page": 1,
+            "text": (
+                "Within 10 Business Days\n"
+                "Complete the design system walkthrough if you are a Designer."
+            ),
+        }
+    ]
+    quote = (
+        "Before Starting Your Role, complete the design system walkthrough "
+        "if you are a Designer."
+    )
+    result = quote_match(quote, page_texts, page=1)
+    assert result["match"] < 90, f"Expected < 90 for wrong lead-in, got {result['match']}"
+
+
+def test_long_first_clause_not_split_at_comma() -> None:
+    """A sentence with a long first clause (> 5 words before comma) is not split."""
+    page_texts = [
+        {
+            "page": 1,
+            "text": (
+                "Employees who join the engineering team in their first month "
+                "must complete the onboarding checklist."
+            ),
+        }
+    ]
+    quote = (
+        "Employees who join the engineering team in their first month, "
+        "must complete the onboarding checklist."
+    )
+    result = quote_match(quote, page_texts, page=1)
+    # The whole quote should still match well (it is on the page minus the comma)
+    assert result["match"] >= 85, f"Expected >= 85, got {result['match']}"

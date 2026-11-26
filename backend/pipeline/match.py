@@ -100,9 +100,33 @@ _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?;:])\s+|\s*\u2026\s*")
 
 
 def _split_segments(text: str) -> list[str]:
-    """Split normalised text into sentence-like segments (>= 15 chars)."""
-    parts = _SENTENCE_SPLIT_RE.split(text)
-    return [p.strip() for p in parts if len(p.strip()) >= 15]
+    """Split normalised text into sentence-like segments (>= 15 chars).
+
+    After the primary split at sentence punctuation, also split a piece at its
+    FIRST ", " when the part before the comma has at most 5 words (a heading or
+    lead-in such as "within 10 business days").  Both sub-parts go through the
+    same 15-character minimum rule.
+    """
+    raw_parts = _SENTENCE_SPLIT_RE.split(text)
+    segments: list[str] = []
+    for part in raw_parts:
+        part = part.strip()
+        if not part:
+            continue
+        # Try splitting at the first ", " when the lead-in is short (<= 5 words)
+        comma_idx = part.find(", ")
+        if comma_idx != -1:
+            lead = part[:comma_idx]
+            tail = part[comma_idx + 2 :]
+            # Split only when both sides are long enough to be checked, so a
+            # short lead-in is never silently left out of the check.
+            if len(lead.split()) <= 5 and len(lead) >= 15 and len(tail) >= 15:
+                segments.append(lead)
+                segments.append(tail)
+                continue
+        if len(part) >= 15:
+            segments.append(part)
+    return segments
 
 
 # ---------------------------------------------------------------------------

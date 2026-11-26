@@ -9,7 +9,8 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useMapStore, DOCUMENTS } from '../store/mapStore'
-import type { MapData } from '../types/map'
+import type { LineId, MapData, MapStation } from '../types/map'
+import { currentByLine, mostUrgent, nextStops, panelLine } from '../components/MapView'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -391,5 +392,124 @@ describe('startOver()', () => {
     expect(state.processing.parseDocs.every((d) => d.status === 'waiting')).toBe(true)
     expect(state.processing.extractDocs.every((d) => d.status === 'waiting')).toBe(true)
     expect(state.processing.error).toBeNull()
+  })
+})
+
+// ── One train per line ────────────────────────────────────────────────────────
+
+function stn(id: string, day: number, lines: LineId[]): MapStation {
+  return {
+    id,
+    name: id,
+    line: lines[0],
+    lines,
+    day,
+    topic_key: id,
+    roles: ['All'],
+    tasks: ['Do it'],
+    sources: [],
+    status: 'ok',
+    review_reason: null,
+    conflict: null,
+  } as MapStation
+}
+
+describe('currentByLine() / mostUrgent()', () => {
+  // Route (day) order mixes the lines, as the real map does.
+  const route = [
+    stn('2fa', 1, ['tools']),
+    stn('intro', 1, ['people']),
+    stn('laptop', 1, ['tools']),
+    stn('security', 3, ['tools', 'policies']),
+    stn('buddy', 4, ['people']),
+  ]
+
+  it('gives each line its own next stop', () => {
+    expect(currentByLine(route, new Set())).toEqual({
+      tools: '2fa',
+      people: 'intro',
+      policies: 'security',
+    })
+  })
+
+  it('completing a tools stop moves only the tools train', () => {
+    expect(currentByLine(route, new Set(['2fa']))).toEqual({
+      tools: 'laptop',
+      people: 'intro',
+      policies: 'security',
+    })
+  })
+
+  it('an interchange is the next stop of both its lines', () => {
+    const cur = currentByLine(route, new Set(['2fa', 'laptop']))
+    expect(cur.tools).toBe('security')
+    expect(cur.policies).toBe('security')
+  })
+
+  it('a finished line has no train', () => {
+    const cur = currentByLine(route, new Set(['intro', 'buddy']))
+    expect(cur.people).toBeUndefined()
+  })
+
+  it('mostUrgent picks the earliest next stop in route order', () => {
+    const cur = currentByLine(route, new Set(['2fa', 'laptop']))
+    expect(mostUrgent(route, cur)).toBe('intro')
+    expect(mostUrgent(route, {})).toBeNull()
+  })
+})
+
+describe('trains follow the lines as drawn', () => {
+  // 'github' is tools + people in the data but only drawn on tools (it anchors no crossing).
+  const route = [
+    stn('slack', 1, ['people']),
+    stn('github', 2, ['tools', 'people']),
+    stn('buddy', 3, ['people']),
+    stn('figma', 4, ['tools']),
+  ]
+  const drawn = (s: MapStation, line: LineId) =>
+    s.id === 'github' ? line === 'tools' : s.lines.includes(line)
+
+  it('skips a stop on a line it is not drawn on', () => {
+    const cur = currentByLine(route, new Set(['slack']), drawn)
+    expect(cur.people).toBe('buddy')
+    expect(cur.tools).toBe('github')
+  })
+
+  it('the panel follows the line whose next stop the station is', () => {
+    const sec = stn('security', 3, ['tools', 'policies'])
+    expect(panelLine(sec, { policies: 'security', tools: 'laptop' })).toBe('policies')
+    expect(panelLine(sec, { policies: 'security', tools: 'security' })).toBe('tools')
+    expect(panelLine(sec, {})).toBe('tools')
+  })
+})
+
+describe('nextStops(): day by day', () => {
+  const route = [
+    stn('2fa', 1, ['tools']),
+    stn('intro', 1, ['people']),
+    stn('devenv', 2, ['policies']),
+    stn('laptop', 1, ['tools']),
+    stn('vpn', 3, ['tools']),
+  ]
+
+  it('a line whose next stop is a later day waits', () => {
+    const r = nextStops(route, new Set(), 1)
+    expect(r.all.policies).toBe('devenv')
+    expect(r.open.policies).toBeUndefined()
+    expect(r.open.tools).toBe('2fa')
+    expect(r.day).toBe(1)
+  })
+
+  it('Day 2 opens once every Day 1 stop is done', () => {
+    const r = nextStops(route, new Set(['2fa', 'intro', 'laptop']), 1)
+    expect(r.day).toBe(2)
+    expect(r.open.policies).toBe('devenv')
+    expect(r.open.tools).toBeUndefined() // vpn is Day 3
+  })
+
+  it('on calendar Day 2 the Day 2 stops open even with Day 1 left (those are late)', () => {
+    const r = nextStops(route, new Set(), 2)
+    expect(r.open.policies).toBe('devenv')
+    expect(r.open.tools).toBe('2fa')
   })
 })
