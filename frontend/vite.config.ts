@@ -6,6 +6,7 @@ const FRONTEND_PORT = parseInt(process.env.FRONTEND_PORT ?? '5600', 10)
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: process.env.DEMO_BASE ?? '/',
   plugins: [react()],
   server: {
     host: '127.0.0.1',

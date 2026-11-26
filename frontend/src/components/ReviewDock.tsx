@@ -7,6 +7,7 @@
  */
 
 import { originalHref } from '../lib/docLinks'
+import { IS_DEMO } from '../lib/demo'
 import { useRef, useState } from 'react'
 import { useMapStore } from '../store/mapStore'
 import EvalCard from './EvalCard'
@@ -86,24 +87,32 @@ export default function ReviewDock() {
     setPublishing(true)
     setPublishError(null)
     try {
-      const res = await fetch('/api/publish', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(mapData),
-      })
-      if (res.ok) {
-        const data = (await res.json()) as { published: boolean; published_at: string }
-        markPublished(data.published_at)
+      if (IS_DEMO) {
+        markPublished(new Date().toISOString())
         setMode('newhire')
         if (liveRef.current) liveRef.current.textContent = 'Map published'
       } else {
-        const err = (await res.json()) as { detail?: { path: string; message: string }[] | string }
-        if (Array.isArray(err.detail)) {
-          setPublishError(err.detail.map((d) => d.message).join('; '))
-        } else if (typeof err.detail === 'string') {
-          setPublishError(err.detail)
+        const res = await fetch('/api/publish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(mapData),
+        })
+        if (res.ok) {
+          const data = (await res.json()) as { published: boolean; published_at: string }
+          markPublished(data.published_at)
+          setMode('newhire')
+          if (liveRef.current) liveRef.current.textContent = 'Map published'
         } else {
-          setPublishError(`Error ${res.status}`)
+          const err = (await res.json()) as {
+            detail?: { path: string; message: string }[] | string
+          }
+          if (Array.isArray(err.detail)) {
+            setPublishError(err.detail.map((d) => d.message).join('; '))
+          } else if (typeof err.detail === 'string') {
+            setPublishError(err.detail)
+          } else {
+            setPublishError(`Error ${res.status}`)
+          }
         }
       }
     } catch (e) {

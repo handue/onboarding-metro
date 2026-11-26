@@ -8,6 +8,7 @@ import React from 'react'
 import { useMapStore } from '../store/mapStore'
 import { useProgressStore } from '../store/progressStore'
 import { onRouteIds } from './MapView'
+import { IS_DEMO, loadDemoMap } from '../lib/demo'
 
 /** Overall progress for the new hire: stations done on their route. */
 function OverallProgress() {
@@ -283,7 +284,13 @@ export default function Header() {
 
         {view !== 'upload' && (
           <button
-            onClick={startOver}
+            onClick={
+              IS_DEMO
+                ? () => {
+                    void loadDemoMap()
+                  }
+                : startOver
+            }
             style={{
               background: 'transparent',
               color: 'var(--color-ink)',

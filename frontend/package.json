@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:demo": "tsc -b && VITE_DEMO=1 DEMO_BASE=/onboarding-metro/ vite build --outDir dist-demo",
     "lint": "oxlint",
     "format:check": "prettier --check .",
     "preview": "vite preview",

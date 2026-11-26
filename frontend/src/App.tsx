@@ -19,6 +19,8 @@ import ProcessingDock from './components/ProcessingDock'
 import MapView from './components/MapView'
 import MapBoard from './components/MapBoard'
 import './styles/metro.css'
+import { IS_DEMO, loadDemoMap } from './lib/demo'
+import DemoBanner from './components/DemoBanner'
 
 /**
  * How far a line has drawn for a stage of the pipeline.
@@ -98,6 +100,12 @@ function BoardArea() {
 export default function App() {
   const view = useMapStore((s) => s.view)
 
+  useEffect(() => {
+    if (IS_DEMO) {
+      void loadDemoMap()
+    }
+  }, [])
+
   return (
     <div
       style={{
@@ -107,6 +115,7 @@ export default function App() {
         background: 'var(--color-ground-butter)',
       }}
     >
+      {IS_DEMO && <DemoBanner />}
       <Header />
 
       {/* Main area below the header */}
