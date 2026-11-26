@@ -130,9 +130,10 @@
   outline-offset: 0;
 }
 .key-flag {
-  width: 18px;
-  height: 22px;
-  margin: 0 3px;
+  /* same 24 px slot as the dots (18 px + 3 px margins) and the line swatches */
+  width: 24px;
+  height: 17px;
+  margin: 0;
   flex: none;
 }
 .k-done {
@@ -283,16 +284,22 @@
 }
 
 /* review flag (needs review / conflict), shown in Admin and New hire */
-/* Late: due on an earlier day and not done. A red flag on a pole at the top-left of the dot
-   (the conflict badge sits top-right), drawn in LateFlag.tsx like the rest of the map. */
+/* Late: due on an earlier day and not done. A red pill, drawn like the trains (LatePill.tsx),
+   at the top-left of the dot (the conflict badge sits top-right). */
 .stn-late {
   position: absolute;
   z-index: 4;
-  right: calc(50% + 1px);
-  bottom: calc(50% + 2px);
-  width: 20px;
-  height: 24px;
+  right: calc(50% - 3px);
+  bottom: calc(50% + 4px);
+  width: 31px;
+  height: 21px;
   pointer-events: none;
+}
+/* A train parked on a late stop: the pill sits above the train's back end, mostly off the
+   line and clear of the train's windows and of the labels above the stop. */
+.stn.has-train .stn-late {
+  right: calc(50% + 13px);
+  bottom: calc(50% + 3px);
 }
 .stn-late svg {
   display: block;
@@ -364,9 +371,16 @@
   text-decoration-thickness: 3px;
   text-underline-offset: 4px;
 }
+/* "Up next": a persistent tag on the selected next stop, placed on whichever side of the
+   station label is free. Position is controlled by data-spot set from JS layout. */
 .stn-here {
   display: none;
-  align-self: flex-start;
+  position: absolute;
+  z-index: 2;
+  /* default spot: below, centred */
+  left: 50%;
+  top: calc(100% + 4px);
+  translate: -50% 0;
   padding: 1px 8px;
   border: 2px solid var(--ink);
   border-radius: 999px;
@@ -376,10 +390,60 @@
   line-height: 1.3;
   color: var(--ink);
   white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px var(--board);
 }
 /* Each line has its own next stop; the tag shows only on the one in the panel. */
+.stn.is-current.is-selected {
+  z-index: 10;
+}
 .stn.is-current.is-selected .stn-here {
   display: inline-block;
+  animation: stn-here-pop 0.25s ease-out both;
+}
+/* Position by data-spot on the label element. */
+.stn-here[data-spot='below'] {
+  left: 50%;
+  top: calc(100% + 4px);
+  right: auto;
+  bottom: auto;
+  translate: -50% 0;
+}
+.stn-here[data-spot='above'] {
+  left: 50%;
+  bottom: calc(100% + 4px);
+  right: auto;
+  top: auto;
+  translate: -50% 0;
+}
+.stn-here[data-spot='left'] {
+  right: calc(100% + 6px);
+  top: 50%;
+  left: auto;
+  bottom: auto;
+  translate: 0 -50%;
+}
+.stn-here[data-spot='right'] {
+  left: calc(100% + 6px);
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  translate: 0 -50%;
+}
+@keyframes stn-here-pop {
+  0% {
+    opacity: 0;
+    scale: 0.85;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stn.is-current.is-selected .stn-here {
+    animation: none;
+  }
 }
 
 .l-n .stn-label {
@@ -422,22 +486,11 @@
   align-items: flex-end;
   text-align: right;
 }
-.l-nw .stn-here {
-  align-self: flex-end;
-}
 .l-sw .stn-label {
   right: calc(50% + 14px);
   top: calc(50% + 18px);
   align-items: flex-end;
   text-align: right;
-}
-.l-n .stn-here,
-.l-s .stn-here {
-  align-self: center;
-}
-.l-w .stn-here,
-.l-sw .stn-here {
-  align-self: flex-end;
 }
 
 /* entrance and completion */

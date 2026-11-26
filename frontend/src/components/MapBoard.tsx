@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { pickTagSpot, preferFor, type TagSpot } from '../lib/tagPlacement'
 import {
   BOARD_H,
   BOARD_W,
@@ -23,7 +24,40 @@ import {
 } from '../layout/metroLayout'
 import type { LineId, MapData } from '../types/map'
 import MapKey from './MapKey'
-import LateFlag from './LateFlag'
+import LatePill from './LatePill'
+
+const SIDE_VEC: Record<StationPlacement['side'], [number, number]> = {
+  n: [0, -1],
+  s: [0, 1],
+  e: [1, 0],
+  w: [-1, 0],
+  ne: [0.7, -0.7],
+  se: [0.7, 0.7],
+  sw: [-0.7, 0.7],
+  nw: [-0.7, -0.7],
+}
+
+/**
+ * Where the late pill goes on a stop with a parked train. On a level stretch the CSS default
+ * (above the train's back end) is clear of the line and the labels. On a curve or slope that
+ * spot can land on the track, so the pill moves off the track at a right angle, on the side away
+ * from the station's label, and a little towards the train's back. Returns pixel offsets from
+ * the station centre, or null to keep the CSS default.
+ */
+function pillOffset(angleDeg: number, side: StationPlacement['side']): [number, number] | null {
+  const a = (angleDeg * Math.PI) / 180
+  const t: [number, number] = [Math.cos(a), Math.sin(a)]
+  if (Math.abs(t[0]) > 0.85) return null
+  const normals: [number, number][] = [
+    [-t[1], t[0]],
+    [t[1], -t[0]],
+  ]
+  const [lx, ly] = SIDE_VEC[side]
+  const [nx, ny] = normals.reduce((best, n) =>
+    n[0] * lx + n[1] * ly < best[0] * lx + best[1] * ly ? n : best,
+  )
+  return [nx * 24 - t[0] * 8, ny * 24 - t[1] * 8]
+}
 
 export interface MapBoardProps {
   map?: MapData | null
@@ -35,7 +69,7 @@ export interface MapBoardProps {
   dimmedIds?: ReadonlySet<string>
   /** Next stops whose day has not opened yet: the stop is not lit and its train waits. */
   waitingIds?: ReadonlySet<string>
-  /** Stations past their day and not done: a red Late flag. */
+  /** Stations past their day and not done: a red Late pill. */
   lateIds?: ReadonlySet<string>
   /** How much of each line is drawn, 0..1. Defaults to fully drawn when a map is shown. */
   draw?: Partial<Record<LineId, number>>
@@ -87,13 +121,15 @@ function buildAriaLabel(
   isCurrent: boolean,
   status: string,
   isOff: boolean,
+  isConflictSettled: boolean,
 ): string {
   const parts: string[] = [name, `Day ${day}`, `${LINE_NAMES[lineId as LineId] ?? lineId} line`]
   if (isInterchange) parts.push('interchange')
   if (isDone) parts.push('done')
   else if (isCurrent) parts.push('current stop')
   if (status === 'needs_review') parts.push('needs review')
-  else if (status === 'conflict') parts.push('conflict')
+  else if (status === 'conflict')
+    parts.push(isConflictSettled ? 'conflict resolved by HR' : 'conflict')
   let label = parts.join(', ')
   if (isOff) label += ', not on your route'
   return label
@@ -184,11 +220,27 @@ export default function MapBoard({
     for (const id of Object.values(currentIds)) if (id) seen.set(id, (seen.get(id) ?? 0) + 1)
     return new Set(showTrains ? [...seen].filter(([, n]) => n === 1).map(([id]) => id) : [])
   }, [currentIds, showTrains])
+  const pillStyle = (p: StationPlacement): CSSProperties | undefined => {
+    if (!dockedIds.has(p.id)) return undefined
+    const at = parkAt(fullLayout, p, p.lineId, 0)
+    const off = at ? pillOffset(at.angle, p.side) : null
+    if (!off) return undefined
+    return {
+      right: 'auto',
+      bottom: 'auto',
+      left: `calc(50% + ${off[0].toFixed(1)}px)`,
+      top: `calc(50% + ${off[1].toFixed(1)}px)`,
+      translate: '-50% -50%',
+    }
+  }
 
   // The train is a fixed 36 px long while the board scales, so the parking distance is set in
   // pixels (half a train + an interchange dot + a little air) and converted to board units.
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const [pxPerUnit, setPxPerUnit] = useState(1)
+  // The selected station's "Up next" tag spot, computed after layout.
+  const selectedPlace = selectedId ? placeById.get(selectedId) : undefined
+  const [tagSpot, setTagSpot] = useState<TagSpot>(() => preferFor(selectedPlace?.side ?? 's')[0])
   useLayoutEffect(() => {
     const el = canvasRef.current
     if (!el) return
@@ -332,6 +384,40 @@ export default function MapBoard({
     }
   }, [currentIds, placeById, fullLayout, backFor, showTrains, waitingIds])
 
+  // Measure the tag's best placement spot after every layout change.
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || canvas.clientWidth === 0) return
+    if (!selectedId) return
+    const place = placeById.get(selectedId)
+    if (!place) return
+    const tagEl = canvas.querySelector<HTMLElement>('.stn.is-current.is-selected .stn-here')
+    const labelEl = canvas.querySelector<HTMLElement>('.stn.is-current.is-selected .stn-label')
+    if (!tagEl || !labelEl) return
+    const canvasRect = canvas.getBoundingClientRect()
+    const labelRect = labelEl.getBoundingClientRect()
+    const tagSize = { w: tagEl.offsetWidth, h: tagEl.offsetHeight }
+    const toLocal = (r: DOMRect) => ({
+      x: r.left - canvasRect.left,
+      y: r.top - canvasRect.top,
+      w: r.width,
+      h: r.height,
+    })
+    const label = toLocal(labelRect)
+    const bounds = { x: 0, y: 0, w: canvasRect.width, h: canvasRect.height }
+    // Collect obstacles: all .stn-label, .stn-late, .stn-flag, .stn-dot, .train.is-on
+    // excluding the selected label itself and its own children.
+    const obstacleEls = [
+      ...canvas.querySelectorAll<HTMLElement>('.stn-label, .stn-late, .stn-flag, .stn-dot'),
+      ...canvas.querySelectorAll<HTMLElement>('.train.is-on'),
+    ]
+    const obstacles = obstacleEls
+      .filter((el) => el !== labelEl && !labelEl.contains(el))
+      .map((el) => toLocal(el.getBoundingClientRect()))
+    const spot = pickTagSpot(label, tagSize, obstacles, bounds, preferFor(place.side))
+    setTagSpot(spot)
+  }, [selectedId, currentIds, doneIds, layout, pxPerUnit, placeById])
+
   // A new map (or leaving the board) stops every ride.
   useEffect(() => {
     const running = rides.current
@@ -434,8 +520,15 @@ export default function MapBoard({
               ]
                 .filter(Boolean)
                 .join(' ')
+              const isConflictSettled =
+                st.status === 'conflict' &&
+                (st.conflict?.resolution === 'a' || st.conflict?.resolution === 'b')
               const flag =
-                st.status === 'conflict' ? '!' : st.status === 'needs_review' ? '?' : null
+                st.status === 'conflict' && !isConflictSettled
+                  ? '!'
+                  : st.status === 'needs_review'
+                    ? '?'
+                    : null
               return (
                 <button
                   key={p.id}
@@ -460,6 +553,7 @@ export default function MapBoard({
                       isCurrent,
                       st.status,
                       isOff,
+                      isConflictSettled,
                     ) +
                     (isWaiting ? `, opens on Day ${st.day}` : '') +
                     (isLate ? ', late' : '')
@@ -475,8 +569,9 @@ export default function MapBoard({
                       className="stn-late"
                       aria-hidden="true"
                       title={`Late: due by Day ${st.day}`}
+                      style={pillStyle(p)}
                     >
-                      <LateFlag />
+                      <LatePill />
                     </span>
                   )}
                   {flag && (
@@ -492,7 +587,12 @@ export default function MapBoard({
                     <span className="stn-name" title={st.name}>
                       {st.label || st.name}
                     </span>
-                    <span className="stn-here">Next stop</span>
+                    <span
+                      className="stn-here"
+                      data-spot={p.id === selectedId ? tagSpot : undefined}
+                    >
+                      Up next
+                    </span>
                     <span className="stn-day">Day {st.day}</span>
                   </span>
                 </button>

@@ -146,6 +146,16 @@ const mapData: MapData = {
   },
 }
 
+// Helper: build a MapConflict object
+function makeConflict(resolution: null | 'a' | 'b' | 'ask_hr') {
+  return {
+    summary: 's',
+    a: { doc: 'a.pdf', page: 1, quote: 'qa' },
+    b: { doc: 'b.pdf', page: 2, quote: 'qb' },
+    resolution,
+  }
+}
+
 describe('MapBoard', () => {
   const onSelect = vi.fn()
 
@@ -237,5 +247,76 @@ describe('MapBoard', () => {
     expect(within(keyEl).getByText('People')).toBeInTheDocument()
     expect(within(keyEl).getByText('Policies')).toBeInTheDocument()
     expect(within(keyEl).getByText('Interchange')).toBeInTheDocument()
+  })
+
+  it('conflict with resolution "a" shows no badge and aria-label contains "conflict resolved by HR"', () => {
+    const conflictMap: MapData = {
+      ...mapData,
+      stations: mapData.stations.map((s) =>
+        s.id === 's1' ? { ...s, status: 'conflict', conflict: makeConflict('a') } : s,
+      ),
+    }
+    const { container } = render(
+      <MapBoard
+        map={conflictMap}
+        doneIds={new Set()}
+        currentIds={{}}
+        selectedId={null}
+        onSelect={vi.fn()}
+      />,
+    )
+    const btn =
+      container.querySelector('button[data-id="s1"]') ??
+      screen.getByRole('button', { name: /Station One/i })
+    expect(btn.querySelector('.stn-flag')).toBeNull()
+    expect(btn.getAttribute('aria-label')).toContain('conflict resolved by HR')
+  })
+
+  it('conflict with resolution null renders "!" badge', () => {
+    const conflictMap: MapData = {
+      ...mapData,
+      stations: mapData.stations.map((s) =>
+        s.id === 's1' ? { ...s, status: 'conflict', conflict: makeConflict(null) } : s,
+      ),
+    }
+    const { container } = render(
+      <MapBoard
+        map={conflictMap}
+        doneIds={new Set()}
+        currentIds={{}}
+        selectedId={null}
+        onSelect={vi.fn()}
+      />,
+    )
+    const btn =
+      container.querySelector('button[data-id="s1"]') ??
+      screen.getByRole('button', { name: /Station One/i })
+    const badge = btn.querySelector('.stn-flag')
+    expect(badge).not.toBeNull()
+    expect(badge!.textContent).toBe('!')
+  })
+
+  it('conflict with resolution "ask_hr" renders "!" badge', () => {
+    const conflictMap: MapData = {
+      ...mapData,
+      stations: mapData.stations.map((s) =>
+        s.id === 's1' ? { ...s, status: 'conflict', conflict: makeConflict('ask_hr') } : s,
+      ),
+    }
+    const { container } = render(
+      <MapBoard
+        map={conflictMap}
+        doneIds={new Set()}
+        currentIds={{}}
+        selectedId={null}
+        onSelect={vi.fn()}
+      />,
+    )
+    const btn =
+      container.querySelector('button[data-id="s1"]') ??
+      screen.getByRole('button', { name: /Station One/i })
+    const badge = btn.querySelector('.stn-flag')
+    expect(badge).not.toBeNull()
+    expect(badge!.textContent).toBe('!')
   })
 })

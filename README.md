@@ -8,15 +8,15 @@ A new hire gets a handbook, an IT setup guide, a security policy, a benefits she
 
 1. **What do I need to do?** Every task in every guide is pulled out: accounts to set up, people to meet, policies to sign. Each one links back to the page it came from.
 2. **In what order?** Tasks are sorted by day across the first two weeks and filtered to the new hire's role. Tasks that appear in several guides are merged into one step.
-3. **Step by step.** The route is drawn as a subway map with three lines (**Tools**, **People** and **Policies**). Each line has its own train, sitting on that line's next stop, so IT setup, meeting people and policy training run in parallel. The route opens day by day: a stop whose day has not come yet waits, and a stop left past its day gets a red flag, counted from the new hire's start date in business days.
+3. **Step by step.** The route is drawn as a subway map with three lines (**Tools**, **People** and **Policies**). Each line has its own train, sitting on that line's next stop, so IT setup, meeting people and policy training run in parallel. The route opens day by day: a stop waits until its day comes or the earlier days are done, and a stop left past its day gets a red "late" pill, counted from the new hire's start date in business days.
 
 Where two guides disagree (say, two-factor setup "on Day 1" in one and "within the first week" in another), the app flags it so HR can settle it before anyone follows the wrong rule.
 
-> **The AI proposes; a human confirms.** HR reviews every conflict and flagged item before anything reaches a new hire.
+> **The AI proposes; a human confirms.** HR settles conflicts and checks flagged items, then publishes the route. A conflict HR leaves open shows "Confirm with HR" to the new hire.
 
 Built with **IBM Bob** as the primary development tool, **IBM Granite** for document understanding, and **Docling** for PDF parsing.
 
-**Challenge theme: AI for Business.** Granite runs locally through Ollama, so a company's onboarding documents never leave its own machines. The same code runs on IBM watsonx.ai by changing one setting.
+**Built for the AI Builders Challenge – North America, AI for Business track.** Granite runs locally through Ollama, so a company's onboarding documents never leave its own machines. The same pipeline can also call Granite on IBM watsonx.ai: set `LLM_PROVIDER=watsonx` and add a watsonx.ai API key and project ID. We developed and evaluated on local Ollama; the watsonx.ai path is covered by unit tests with a mocked client.
 
 ---
 
@@ -37,7 +37,7 @@ The upload screen with the five sample guides: [docs/screenshots/upload.png](doc
 
 1. **Parse.** Docling converts each PDF to structured text, keeping headings, lists and tables, with page numbers.
 2. **Extract.** Granite reads one document at a time and returns onboarding tasks as JSON (constrained by a JSON schema on Ollama; validated against the same schema, with one retry, on watsonx.ai). Each task includes a day, a line, roles, and the exact quote and page it came from.
-3. **Verify.** Code checks every quote against the cited page: the whole quote, or each of its sentences, must match at 90% or more. A verified quote is replaced with the page's own words. If the cited page fails, the other pages are searched and the page is corrected. Quotes that match poorly and days below 1 are flagged for review rather than trusted; tasks after day 14 are left out of the two-week route.
+3. **Verify.** Code checks every quote against the cited page: the whole quote, or each of its sentences, must match at 90% or more. A verified quote is replaced with the page's own words. If the cited page fails, the other pages are searched and the page is corrected. Quotes that match below 80%, or that were found on a different page, and days below 1 are flagged for review rather than trusted; every quote shows its match score; tasks after day 14 are left out of the two-week route.
 4. **Merge.** Granite groups the same task described in different documents into one station that keeps every source. These are the interchanges on the map.
 5. **Detect conflicts.** Rules pick candidate pairs whose sources disagree on a day or a rule, and Granite reads both quotes and confirms which are real conflicts.
 6. **Build the map.** Stations are ranked (tasks found in several documents first, then role-specific, unflagged, larger and earlier ones) and the top 20 are placed on a fixed, hand-designed line geometry. Lower-ranked tasks are folded into the most related station instead of being dropped.
@@ -67,6 +67,8 @@ The five sample documents describe a fictional company, Northwind Labs. They com
 | Expected tasks that appear on the map | **17–18 of 18** |
 | Planted conflicts caught | **2–3 of 3** (the leave-notice conflict was caught in one of three runs) |
 | Quotes verified against the cited page (≥ 90% match) | **97%** (98 of 101 across the three runs) |
+| Tasks matched to a station of their own | 13–14 of 18 (the rest are folded into a related station) |
+| Extra conflicts raised that are not in the answer key | 1–2 per run (HR dismisses them in review) |
 | Stations flagged for human review | 0 stations |
 
 *Model: `granite3.3:8b` through Ollama with a fixed seed; three runs on 2026-11-25. Local runs still vary slightly, so the table gives the range.* The prompt asks Granite to copy one sentence or list item exactly, without words from headings; each quote is then checked against its page, and the app shows the page's own words (joined by "…" when a quote spans several sentences) instead of the model's copy. Quotes that add words not on the page stay flagged. Uploaded company documents have no answer key, so they are never scored. The app shows the flagged items and the sources instead.
@@ -82,7 +84,7 @@ This is a working proof of concept. For a real deployment we would change:
 | Published map stored as a JSON file, uploaded PDFs as files on the server | PostgreSQL or Db2, one schema per company |
 | New-hire progress kept in the browser (`localStorage`) | Progress stored per employee, with an HR dashboard |
 | One admin, no login; a header switch between Admin and New hire views | Company SSO (SAML / OIDC), with separate roles for HR and employees |
-| Granite through local Ollama or watsonx.ai | Granite on watsonx.ai, with documents kept in the company's IBM Cloud region |
+| Granite through local Ollama on one machine | Granite on the company's own GPU servers, so documents never leave the company |
 | Re-run the whole set when documents change | Re-extract only the changed document and show a diff of the route |
 
 The pipeline, the schemas and the review flow stay as they are.
@@ -138,7 +140,7 @@ On the first screen, choose **Use sample documents** or **Upload your PDFs** (up
 ```bash
 backend/.venv/bin/pytest backend/          # 184 tests
 backend/.venv/bin/ruff check backend/
-(cd frontend && npx vitest run)            # 53 tests
+(cd frontend && npx vitest run)            # 96 tests
 (cd frontend && npm run lint && npm run build)
 ```
 

@@ -207,6 +207,13 @@ export default function MapView() {
 
   // After "Mark station complete", follow that line's train to its next stop.
   const followLine = useRef<LineId | null>(null)
+
+  // Switching between Admin and New hire starts the dock at its top, so the role picker (or the
+  // review summary) is in view instead of wherever the other view was scrolled to.
+  const dockRef = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (dockRef.current) dockRef.current.scrollTop = 0
+  }, [mode])
   useEffect(() => {
     const line = followLine.current
     if (!line) return
@@ -270,6 +277,7 @@ export default function MapView() {
       {/* Dock */}
       <aside
         aria-label="Map dock"
+        ref={dockRef}
         className="app-dock"
         style={{
           background: 'var(--color-board-cream)',

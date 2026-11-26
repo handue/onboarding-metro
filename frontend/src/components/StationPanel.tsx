@@ -84,12 +84,12 @@ export default function StationPanel({
   const statusLabel =
     opensOnDay !== null && !isDone
       ? `Opens Day ${opensOnDay}`
-      : { done: 'Complete', current: 'Next stop', todo: 'Not started' }[status]
+      : { done: 'Complete', current: 'Up next', todo: 'Not started' }[status]
 
   function handleComplete() {
     onComplete()
     setAnnouncement(
-      nextName ? `${station.name} complete. Next stop: ${nextName}.` : `${station.name} complete.`,
+      nextName ? `${station.name} complete. Up next: ${nextName}.` : `${station.name} complete.`,
     )
   }
 
@@ -122,7 +122,7 @@ export default function StationPanel({
           <p className="next-stop">
             {nextName ? (
               <>
-                Next stop after this: <strong>{nextName}</strong>
+                After this: <strong>{nextName}</strong>
               </>
             ) : (
               'This is the last stop on your route.'
