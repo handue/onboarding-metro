@@ -20,7 +20,7 @@ Built with **IBM Bob** as the primary development tool, **IBM Granite** for docu
 
 **Built for the AI Builders Challenge – North America, AI for Business track.** Granite runs locally through Ollama, so a company's onboarding documents never leave its own machines. The same pipeline can also call Granite on IBM watsonx.ai: set `LLM_PROVIDER=watsonx` and add a watsonx.ai API key and project ID. We developed and evaluated on local Ollama; the watsonx.ai path is covered by unit tests with a mocked client.
 
-**Demo video (3 min):** https://youtu.be/pNh05FAhCpg
+**Demo video (3 min):** https://youtu.be/wsgif9D2faI
 
 **View-only demo:** https://handue.github.io/onboarding-metro/ — the frontend only, with no backend. It opens on the result of a real run on the sample documents, so you can settle the conflicts as HR, publish, and follow the route as a new hire in your browser. The AI pipeline (Docling + IBM Granite) is not hosted there, so uploading and processing documents are turned off; to run the full app with the AI, see [Run it](#run-it). Progress in the demo is kept only in your browser.
 

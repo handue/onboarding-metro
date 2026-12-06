@@ -16,7 +16,7 @@ export default function DemoBanner() {
       IBM Granite, running locally) is not hosted here, so uploads are off. Try it: settle the
       conflicts as HR, publish, then switch to New hire.{' '}
       <a
-        href="https://youtu.be/pNh05FAhCpg"
+        href="https://youtu.be/wsgif9D2faI"
         target="_blank"
         rel="noreferrer"
         style={{ color: 'var(--color-ground-butter)', textDecoration: 'underline' }}
