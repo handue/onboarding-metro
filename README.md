@@ -182,4 +182,4 @@ docs/screenshots/      screenshots used in this README
 
 ## How it was built
 
-Onboarding Metro was built with **IBM Bob** (Bob Shell) as the primary development tool. The work was split into small, scoped tasks: one feature, a short list of files, and an exact test command to run. Bob wrote the pipeline, the API, the evaluation and the app's core components, and ran each task's tests before reporting back. Each result was reviewed, run against the real documents, and fed back to Bob as the next fix. More detail: [docs/built-with-ibm-bob.md](docs/built-with-ibm-bob.md).
+Onboarding Metro was built with **IBM Bob** (Bob Shell) as the primary development tool. The work was split into small, scoped tasks: one feature, a short list of files, and an exact test command to run. Bob wrote the pipeline, the API, the evaluation and the app's core components, and ran each task's tests before reporting back. Each result was reviewed, run against the real documents, and fed back to Bob as the next fix. More detail: [docs/built-with-ibm-bob.md](docs/built-with-ibm-bob.md), and excerpts of seven real Bob sessions in [docs/bob-sessions.md](docs/bob-sessions.md).

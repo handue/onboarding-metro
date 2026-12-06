@@ -40,3 +40,7 @@ Small tasks kept each change easy to check and kept Bob's runs short and focused
 ## Tests
 
 Bob ran each task's tests before reporting back. The project has backend tests (pytest) and frontend tests (Vitest); none of them call a real model, so they run in seconds. See [Tests](../README.md#tests) in the README.
+
+## Session excerpts
+
+Seven real Bob Shell sessions, one per major feature, with an excerpt of each log: [bob-sessions.md](bob-sessions.md).
