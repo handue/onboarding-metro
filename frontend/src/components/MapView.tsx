@@ -17,7 +17,11 @@ import RolePicker from './RolePicker'
 import { computeLayout } from '../layout/computeLayout'
 import { LINE_ORDER, computeMetroLayout, placedLines } from '../layout/metroLayout'
 import { calendarDay, isLate, isValidISO, openDay, todayISO } from '../lib/schedule'
+import { buildIcs, downloadIcs, utcStamp } from '../lib/calendar'
 import type { LineId, MapStation, Role } from '../types/map'
+import { ownerOf } from '../lib/owners'
+import { IS_DEMO } from '../lib/demo'
+import { buildReport, sendProgress } from '../lib/progressSync'
 
 const NO_CURRENT: Partial<Record<LineId, string>> = {}
 
@@ -113,6 +117,9 @@ export default function MapView() {
   const completeStation = useProgressStore((s) => s.completeStation)
   const startDate = useProgressStore((s) => s.startDate)
   const setStartDate = useProgressStore((s) => s.setStartDate)
+  const hireId = useProgressStore((s) => s.hireId)
+  const hireName = useProgressStore((s) => s.hireName)
+  const setHireName = useProgressStore((s) => s.setHireName)
 
   // The onboarding calendar: a first visit starts today.
   // Today's date, kept fresh at midnight and when the tab comes back (a laptop waking up).
@@ -165,11 +172,18 @@ export default function MapView() {
     return allRouteOrder.filter((s) => onRouteSet.has(s.id))
   }, [allRouteOrder, onRouteSet])
 
-  // dimmedIds: stations off route (newhire mode only)
+  // dimmedIds: stations off route (newhire mode only); or off-owner stations in admin mode
+  const reviewer = useMapStore((s) => s.reviewer)
   const dimmedIds = useMemo(() => {
-    if (!mapData || mode !== 'newhire' || onRouteSet === null) return undefined
-    return new Set(mapData.stations.filter((s) => !onRouteSet.has(s.id)).map((s) => s.id))
-  }, [mapData, mode, onRouteSet])
+    if (!mapData) return undefined
+    if (mode === 'newhire' && onRouteSet !== null) {
+      return new Set(mapData.stations.filter((s) => !onRouteSet.has(s.id)).map((s) => s.id))
+    }
+    if (mode === 'admin' && reviewer !== 'All') {
+      return new Set(mapData.stations.filter((s) => ownerOf(s) !== reviewer).map((s) => s.id))
+    }
+    return undefined
+  }, [mapData, mode, onRouteSet, reviewer])
 
   const doneSet = useMemo(() => new Set(done), [done])
 
@@ -197,6 +211,26 @@ export default function MapView() {
     () => new Set(routeOrder.filter((s) => isLate(s, doneSet, calDay)).map((s) => s.id)),
     [routeOrder, doneSet, calDay],
   )
+
+  // Progress sync effect: debounced 800ms, only when published and name is set
+  useEffect(() => {
+    if (IS_DEMO || !publishedAt || !hireName.trim()) return
+    const timer = setTimeout(() => {
+      void sendProgress(
+        buildReport({
+          hireId,
+          name: hireName,
+          role,
+          start,
+          calDay,
+          routeIds: routeOrder.map((s) => s.id),
+          done,
+          late: lateIds,
+        }),
+      )
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [hireName, role, start, calDay, done, lateIds, publishedAt, routeOrder, hireId])
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
@@ -294,6 +328,17 @@ export default function MapView() {
         ) : (
           /* ---- New hire: existing dock contents ---- */
           <>
+            {/* Name field */}
+            <label className="name-field">
+              Your name
+              <input
+                className="start-input"
+                value={hireName}
+                maxLength={60}
+                onChange={(e) => setHireName(e.target.value)}
+              />
+            </label>
+
             {/* Role picker */}
             <RolePicker value={role} onChange={setRole} />
 
@@ -317,6 +362,14 @@ export default function MapView() {
                 {lateIds.size > 0 && <span className="start-late"> · {lateIds.size} late</span>}
               </p>
             </div>
+            <button
+              type="button"
+              className="cal-btn"
+              disabled={routeOrder.length === 0}
+              onClick={() => downloadIcs(buildIcs(routeOrder, start, utcStamp()))}
+            >
+              Add to calendar
+            </button>
 
             {/* Progress bar */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

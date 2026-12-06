@@ -1,0 +1,66 @@
+{
+  "hires": 3,
+  "stuck": [
+    {
+      "id": "tailscale_setup",
+      "name": "Configure VPN",
+      "owner": "IT",
+      "day": 1,
+      "late": 3,
+      "done": 0,
+      "quote": "Tailscale provides zero-config VPN access to internal services. Install Tailscale (see Step 4). Click Log in and authenticate with your Northwind Okta account. Verify connectivity by pinging internal.northwind.example from a terminal. Tailscale must be active whenever you access internal services from outside the office.",
+      "doc": "IT_Setup_Guide.pdf",
+      "page": 3
+    },
+    {
+      "id": "software_installation",
+      "name": "Install Required Software",
+      "owner": "IT",
+      "day": 1,
+      "late": 2,
+      "done": 1,
+      "quote": "Install the following tools before the end of Day 1: 1Password desktop app - 1password.com/downloads Zoom - zoom.us/download Slack - see Step 3 VPN client (Tailscale) - download from tailscale.com; authenticate with Okta SSO",
+      "doc": "IT_Setup_Guide.pdf",
+      "page": 2
+    },
+    {
+      "id": "account_activation",
+      "name": "Activate Northwind Account",
+      "owner": "IT",
+      "day": 1,
+      "late": 2,
+      "done": 1,
+      "quote": "Open the activation link in the welcome email sent to your personal address. Set a password of at least 14 characters containing uppercase, lowercase, a digit, and a special character. Save the password in the company password manager (1Password).",
+      "doc": "IT_Setup_Guide.pdf",
+      "page": 1
+    },
+    {
+      "id": "security_awareness_training",
+      "name": "Complete Security Awareness Training",
+      "owner": "IT",
+      "day": 5,
+      "late": 2,
+      "done": 0,
+      "quote": "week (Day 5) you must complete: Complete security awareness training in the Learning Portal. The module takes roughly 45 minutes. You will receive a completion certificate by email.",
+      "doc": "Employee_Handbook.pdf",
+      "page": 2
+    },
+    {
+      "id": "return_equipment",
+      "name": "Return Equipment Within 24 Hours",
+      "owner": "IT",
+      "day": 5,
+      "late": 2,
+      "done": 0,
+      "quote": "equipment must be returned within 24 hours of your last day. Devices must be wiped to factory settings. Failure to return equipment on time may result in the cost being deducted from the final paycheck.",
+      "doc": "Employee_Handbook.pdf",
+      "page": 3
+    }
+  ],
+  "owners": {
+    "IT": 15,
+    "HR": 2
+  },
+  "summary": "Three new hires are delayed in configuring VPN, installing required software, activating Northwind accounts, completing security awareness training, and returning equipment within 24 hours. The IT department should follow up on these delays. A concrete fix is to ensure new hires receive clear instructions and timely support for setting up Tailscale VPN as per IT_Setup_Guide.pdf, page 3.",
+  "summary_note": "Saved from a test run: three test new hires followed this route, and IBM Granite wrote the summary from their numbers."
+}

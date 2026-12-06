@@ -8,7 +8,7 @@
  */
 
 import { create } from 'zustand'
-import type { MapData, Role } from '../types/map'
+import type { MapData, Owner, Role } from '../types/map'
 import { useProgressStore } from './progressStore'
 import type { EvalSummary } from '../components/EvalCard'
 
@@ -69,6 +69,8 @@ export interface AiStats {
 export interface MapStore {
   aiStats: AiStats | null
   setAiStats: (stats: AiStats | null) => void
+  reviewer: 'All' | Owner
+  setReviewer: (r: 'All' | Owner) => void
   /** The document set the pipeline will read (sample or uploaded). */
   documents: DocInfo[]
   docSet: 'sample' | 'uploaded'
@@ -104,6 +106,7 @@ export interface MapStore {
   resolveConflict: (stationId: string, choice: 'a' | 'b' | 'ask_hr') => void
   approveStation: (stationId: string) => void
   renameStation: (stationId: string, name: string) => void
+  setOwner: (stationId: string, owner: Owner) => void
   markPublished: (at: string) => void
   startOver: () => void
 }
@@ -165,6 +168,8 @@ function readPersistedRole(): Role {
 export const useMapStore = create<MapStore>((set, get) => ({
   aiStats: null,
   setAiStats: (aiStats) => set({ aiStats }),
+  reviewer: 'All',
+  setReviewer: (reviewer) => set({ reviewer }),
   documents: DOCUMENTS,
   docSet: 'sample',
   setDocuments: (documents, docSet) =>
@@ -264,6 +269,7 @@ export const useMapStore = create<MapStore>((set, get) => ({
       publishedAt: null,
       mode: 'admin',
       view: 'map',
+      reviewer: 'All',
     }),
 
   setError: (msg) =>
@@ -317,6 +323,17 @@ export const useMapStore = create<MapStore>((set, get) => ({
     })
   },
 
+  setOwner: (stationId, owner) =>
+    set((state) => {
+      if (!state.mapData) return {}
+      return {
+        mapData: {
+          ...state.mapData,
+          stations: state.mapData.stations.map((s) => (s.id === stationId ? { ...s, owner } : s)),
+        },
+      }
+    }),
+
   markPublished: (at) => set({ publishedAt: at }),
 
   startOver: () => {
@@ -332,6 +349,7 @@ export const useMapStore = create<MapStore>((set, get) => ({
       publishedAt: null,
       aiStats: null,
       processing: makeInitialProcessing(get().documents),
+      reviewer: 'All',
     })
   },
 }))

@@ -1274,3 +1274,115 @@
 .stn.has-train .stn-dot {
   opacity: 0;
 }
+
+/* ------------------------------------------------------------ add-to-calendar button */
+
+.cal-btn {
+  align-self: flex-start;
+  font: inherit;
+  font-size: var(--font-size-caption);
+  padding: 6px 12px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--rounded-md, 8px);
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.cal-btn:hover {
+  background: var(--color-track-tan);
+}
+.cal-btn:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.cal-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ------------------------------------------------------------ reviewer segmented control */
+
+.reviewer {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.reviewer legend {
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-secondary);
+  margin-bottom: 6px;
+  padding: 0;
+}
+.reviewer label {
+  border: 1.5px solid var(--color-muted-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: var(--font-size-caption);
+  cursor: pointer;
+}
+.reviewer label input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.reviewer label:has(input:checked) {
+  background: var(--color-ink);
+  color: var(--color-ink-on-dark);
+  border-color: var(--color-ink);
+}
+.reviewer label:has(input:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ owners collapsible */
+
+.owners summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.owners-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--color-muted-border);
+  font-size: var(--font-size-caption);
+}
+.owners-row select {
+  font: inherit;
+}
+
+/* ------------------------------------------------------------ badge-owner */
+
+.badge-owner {
+  background: var(--color-track-tan);
+  color: var(--color-ink);
+}
+
+/* -------------------------------------------------------- name field */
+
+.name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-secondary);
+}
+
+/* -------------------------------------------------------- insight summary */
+
+.insight-summary {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--color-ink);
+  background: var(--color-track-tan);
+  border-radius: 0 var(--rounded-sm) var(--rounded-sm) 0;
+  font-size: var(--font-size-body);
+  line-height: 1.45;
+}

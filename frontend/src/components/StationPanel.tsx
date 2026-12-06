@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { MapStation } from '../types/map'
 import { originalHref } from '../lib/docLinks'
+import { OWNER_LABEL, ownerOf } from '../lib/owners'
 
 const LINE_LABELS: Record<string, string> = {
   tools: 'Tools',
@@ -106,6 +107,7 @@ export default function StationPanel({
         <div className="panel-meta">
           <span className={`badge badge-${status}`}>{statusLabel}</span>
           {isLate && <span className="badge badge-late">Late · due Day {station.day}</span>}
+          <span className="badge badge-owner">Owner: {OWNER_LABEL[ownerOf(station)]}</span>
           <ul className="chips" aria-label="Lines serving this station">
             {station.lines.map((l) => (
               <li key={l} className="chip" style={{ '--c': `var(--${l})` } as CSSProperties}>

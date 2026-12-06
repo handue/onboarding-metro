@@ -21,6 +21,7 @@ import MapBoard from './components/MapBoard'
 import './styles/metro.css'
 import { IS_DEMO, loadDemoMap } from './lib/demo'
 import DemoBanner from './components/DemoBanner'
+import type { MapData } from './types/map'
 
 /**
  * How far a line has drawn for a stage of the pipeline.
@@ -99,10 +100,29 @@ function BoardArea() {
 
 export default function App() {
   const view = useMapStore((s) => s.view)
+  const setDone = useMapStore((s) => s.setDone)
+  const markPublished = useMapStore((s) => s.markPublished)
+  const setMode = useMapStore((s) => s.setMode)
 
   useEffect(() => {
     if (IS_DEMO) {
       void loadDemoMap()
+      return
+    }
+    if (window.location.search.includes('newhire')) {
+      void (async () => {
+        try {
+          const res = await fetch('/api/map')
+          if (res.ok) {
+            const map = (await res.json()) as MapData
+            setDone(map, false, null)
+            markPublished(new Date().toISOString())
+            setMode('newhire')
+          }
+        } catch {
+          // ignore — the upload screen stays
+        }
+      })()
     }
   }, [])
 

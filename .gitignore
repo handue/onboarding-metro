@@ -36,3 +36,4 @@ Thumbs.db
 backend/data/uploads/
 backend/data/active_set.json
 backend/data/extractions/
+backend/data/progress.json

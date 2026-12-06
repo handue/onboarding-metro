@@ -7,6 +7,9 @@
 /** The id of one of the three metro lines. */
 export type LineId = 'tools' | 'people' | 'policies'
 
+/** The owner role for a station, assigned by IBM Granite. */
+export type Owner = 'HR' | 'Manager' | 'Buddy' | 'IT'
+
 /** The role tag a station can carry. */
 export type Role = 'Engineer' | 'Sales' | 'Designer' | 'All'
 
@@ -85,6 +88,8 @@ export interface MapStation {
   review_reason: string | null
   /** Conflict data; non-null if and only if status is "conflict". */
   conflict: MapConflict | null
+  /** Owner assigned by IBM Granite; falls back to line default when absent. */
+  owner?: Owner | null
 }
 
 /** Provenance metadata attached to a map. */

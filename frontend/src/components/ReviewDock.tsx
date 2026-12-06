@@ -12,6 +12,9 @@ import { useRef, useState } from 'react'
 import { useMapStore } from '../store/mapStore'
 import EvalCard from './EvalCard'
 import AiWorkCard from './AiWorkCard'
+import InsightsCard from './InsightsCard'
+import { OWNERS, OWNER_LABEL, ownerOf } from '../lib/owners'
+import type { Owner } from '../types/map'
 
 function SampleBanner({ reason }: { reason: string | null }) {
   return (
@@ -64,11 +67,15 @@ export default function ReviewDock() {
   const sampleReason = useMapStore((s) => s.sampleReason)
   const dropped = useMapStore((s) => s.dropped)
   const evalSummary = useMapStore((s) => s.evalSummary)
+  const publishedAt = useMapStore((s) => s.publishedAt)
   const resolveConflict = useMapStore((s) => s.resolveConflict)
   const approveStation = useMapStore((s) => s.approveStation)
   const renameStation = useMapStore((s) => s.renameStation)
   const markPublished = useMapStore((s) => s.markPublished)
   const setMode = useMapStore((s) => s.setMode)
+  const reviewer = useMapStore((s) => s.reviewer)
+  const setReviewer = useMapStore((s) => s.setReviewer)
+  const setOwner = useMapStore((s) => s.setOwner)
 
   const [publishing, setPublishing] = useState(false)
   const [publishError, setPublishError] = useState<string | null>(null)
@@ -76,9 +83,17 @@ export default function ReviewDock() {
 
   if (!mapData) return null
 
-  const conflictStations = mapData.stations.filter((s) => s.status === 'conflict')
-  const reviewStations = mapData.stations.filter((s) => s.status === 'needs_review')
-  const unresolvedCount = conflictStations.filter(
+  const allConflictStations = mapData.stations.filter((s) => s.status === 'conflict')
+  const allReviewStations = mapData.stations.filter((s) => s.status === 'needs_review')
+  const conflictStations =
+    reviewer === 'All'
+      ? allConflictStations
+      : allConflictStations.filter((s) => ownerOf(s) === reviewer)
+  const reviewStations =
+    reviewer === 'All'
+      ? allReviewStations
+      : allReviewStations.filter((s) => ownerOf(s) === reviewer)
+  const unresolvedCount = allConflictStations.filter(
     (s) => !s.conflict?.resolution || s.conflict.resolution === null,
   ).length
 
@@ -159,6 +174,55 @@ export default function ReviewDock() {
         </p>
       </div>
 
+      {/* Share link + InsightsCard — shown after publishing */}
+      {publishedAt && (
+        <>
+          {!IS_DEMO && (
+            <p
+              style={{
+                fontFamily: 'var(--font-family)',
+                fontSize: 'var(--font-size-caption)',
+                color: 'var(--color-ink-secondary)',
+                margin: 0,
+              }}
+            >
+              New hires open <code>{`${location.origin}${location.pathname}?newhire`}</code>
+            </p>
+          )}
+          <InsightsCard />
+        </>
+      )}
+
+      {/* Reviewing-as control */}
+      <fieldset className="reviewer">
+        <legend>Reviewing as</legend>
+        {(['All', ...OWNERS] as ('All' | Owner)[]).map((v) => (
+          <label key={v}>
+            <input
+              type="radio"
+              name="reviewer"
+              value={v}
+              checked={reviewer === v}
+              onChange={() => setReviewer(v)}
+            />
+            {v === 'All' ? 'All' : OWNER_LABEL[v]}
+          </label>
+        ))}
+      </fieldset>
+      {reviewer !== 'All' && (
+        <p
+          style={{
+            fontFamily: 'var(--font-family)',
+            fontSize: 'var(--font-size-caption)',
+            color: 'var(--color-ink-secondary)',
+            margin: 0,
+          }}
+        >
+          {mapData.stations.filter((s) => ownerOf(s) === reviewer).length} of{' '}
+          {mapData.stations.length} steps are yours. The others are dimmed on the map.
+        </p>
+      )}
+
       {/* Summary counts */}
       <p
         style={{
@@ -169,8 +233,8 @@ export default function ReviewDock() {
           margin: 0,
         }}
       >
-        {mapData.stations.length} stations · {conflictStations.length} conflicts ·{' '}
-        {reviewStations.length} to check
+        {mapData.stations.length} stations · {allConflictStations.length} conflicts ·{' '}
+        {allReviewStations.length} to check
       </p>
 
       {/* What the AI did in this run */}
@@ -504,6 +568,50 @@ export default function ReviewDock() {
           })}
         </div>
       )}
+
+      {/* Who owns each step */}
+      <details className="owners">
+        <summary>Who owns each step</summary>
+        <p
+          style={{
+            fontFamily: 'var(--font-family)',
+            fontSize: 'var(--font-size-caption)',
+            color: 'var(--color-ink-secondary)',
+            margin: '6px 0 0',
+          }}
+        >
+          {mapData.stations.some((s) => s.owner)
+            ? 'IBM Granite suggested an owner for each step from the documents. Change any of them.'
+            : 'Owners follow each line until the AI assigns them.'}
+        </p>
+        {mapData.stations
+          .filter((s) => reviewer === 'All' || ownerOf(s) === reviewer)
+          .map((s) => (
+            <div key={s.id} className="owners-row">
+              <span
+                style={{
+                  fontFamily: 'var(--font-family)',
+                  fontSize: 'var(--font-size-caption)',
+                  color: 'var(--color-ink)',
+                }}
+              >
+                {s.name}
+              </span>
+              <select
+                aria-label={`Owner of ${s.name}`}
+                value={ownerOf(s)}
+                onChange={(e) => setOwner(s.id, e.currentTarget.value as Owner)}
+                style={{ font: 'inherit' }}
+              >
+                {OWNERS.map((o) => (
+                  <option key={o} value={o}>
+                    {OWNER_LABEL[o]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
+      </details>
 
       {/* Dropped stations */}
       {dropped.length > 0 && (

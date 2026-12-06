@@ -12,6 +12,8 @@ A new hire gets a handbook, an IT setup guide, a security policy, a benefits she
 
 Where two guides disagree (say, two-factor setup "on Day 1" in one and "within the first week" in another), the app flags it so HR can settle it before anyone follows the wrong rule.
 
+Onboarding is not run by HR alone, so Granite also names an **owner** for every step: HR, IT, the hiring manager or an onboarding buddy. A manager or buddy can review just their own steps. Once new hires follow the route, HR sees **where they get stuck**, with a short Granite summary that may only use numbers from the real progress data.
+
 > **The AI proposes; a human confirms.** HR settles conflicts and checks flagged items, then publishes the route. A conflict HR leaves open shows "Confirm with HR" to the new hire.
 
 Built with **IBM Bob** as the primary development tool, **IBM Granite** for document understanding, and **Docling** for PDF parsing.
@@ -28,8 +30,9 @@ Built with **IBM Bob** as the primary development tool, **IBM Granite** for docu
 
 | Who | What they see |
 |---|---|
-| **HR / Admin** | Upload the company's PDFs (or use the samples) → watch Docling parse and Granite extract each document live → review a proposed route: conflicts side by side with both quotes, items the AI is unsure about, and what the AI did → publish. |
-| **New hire** | Pick a role (Engineer, Designer or Sales) and a start date → follow the route day by day, one train per line; late stops are flagged. Each station lists its tasks and the quote, document and page each one came from, with a **View original** link that opens the PDF at that page. Progress is saved. |
+| **HR / Admin** | Upload the company's PDFs (or use the samples) → watch Docling parse and Granite extract each document live → review a proposed route: conflicts side by side with both quotes, items the AI is unsure about, who owns each step, and what the AI did → publish. After publishing, see where new hires get stuck and ask Granite for a summary. |
+| **Hiring manager / buddy** | Choose "Reviewing as" to see only the steps they own; the rest of the map is dimmed. |
+| **New hire** | Enter a name, pick a role (Engineer, Designer or Sales) and a start date → follow the route day by day, one train per line; late stops are flagged. Each station lists its tasks, its owner, and the quote, document and page each one came from, with a **View original** link that opens the PDF at that page. **Add to calendar** exports the route as an .ics file. Progress is saved and reported to HR. |
 
 | HR settles a conflict | The new hire follows the route |
 |---|---|
@@ -44,7 +47,10 @@ The upload screen with the five sample guides: [docs/screenshots/upload.png](doc
 3. **Verify.** Code checks every quote against the cited page: the whole quote, or each of its sentences, must match at 90% or more. A verified quote is replaced with the page's own words. If the cited page fails, the other pages are searched and the page is corrected. Quotes that match below 80%, or that were found on a different page, and days below 1 are flagged for review rather than trusted; every quote shows its match score; tasks after day 14 are left out of the two-week route.
 4. **Merge.** Granite groups the same task described in different documents into one station that keeps every source. These are the interchanges on the map.
 5. **Detect conflicts.** Rules pick candidate pairs whose sources disagree on a day or a rule, and Granite reads both quotes and confirms which are real conflicts.
-6. **Build the map.** Stations are ranked (tasks found in several documents first, then role-specific, unflagged, larger and earlier ones) and the top 20 are placed on a fixed, hand-designed line geometry. Lower-ranked tasks are folded into the most related station instead of being dropped.
+6. **Assign owners.** Granite reads each station and names who makes sure it happens (HR, IT, hiring manager or buddy), giving a reason first; a keyword rule is the fallback when the model cannot be reached.
+7. **Build the map.** Stations are ranked (tasks found in several documents first, then role-specific, unflagged, larger and earlier ones) and the top 20 are placed on a fixed, hand-designed line geometry. Lower-ranked tasks are folded into the most related station instead of being dropped.
+
+After publishing, **insights** count, for each step, how many new hires are past its day without finishing it. Granite turns the top steps into a two- or three-sentence note for HR; code checks that every number in the note appears in the data (or in the cited source), and hides the note otherwise.
 
 Every number on the screen comes from this pipeline. If the model cannot be reached, the app shows a prebuilt sample map and labels it as sample data.
 
@@ -55,9 +61,12 @@ flowchart LR
   C --> D[Quote and day<br/>verification]
   D --> E[Granite<br/>merge duplicates]
   E --> F[Conflict candidates<br/>+ Granite confirmation]
-  F --> G[Metro map]
+  F --> O[Granite<br/>owner per step]
+  O --> G[Metro map]
   G --> H{HR review}
   H -->|publish| I[New hire route]
+  I --> J[Progress]
+  J --> K[Granite<br/>where hires get stuck]
 ```
 
 ---
@@ -86,7 +95,7 @@ This is a working proof of concept. For a real deployment we would change:
 | Today (prototype) | Production |
 |---|---|
 | Published map stored as a JSON file, uploaded PDFs as files on the server | PostgreSQL or Db2, one schema per company |
-| New-hire progress kept in the browser (`localStorage`) | Progress stored per employee, with an HR dashboard |
+| New-hire progress in the browser, reported to a JSON file on the server; a new hire is identified by the name they type | Progress stored per employee in the database, linked to their company account |
 | One admin, no login; a header switch between Admin and New hire views | Company SSO (SAML / OIDC), with separate roles for HR and employees |
 | Granite through local Ollama on one machine | Granite on the company's own GPU servers, so documents never leave the company |
 | Re-run the whole set when documents change | Re-extract only the changed document and show a diff of the route |
@@ -142,9 +151,9 @@ On the first screen, choose **Use sample documents** or **Upload your PDFs** (up
 ## Tests
 
 ```bash
-backend/.venv/bin/pytest backend/          # 184 tests
+backend/.venv/bin/pytest backend/          # 230 tests
 backend/.venv/bin/ruff check backend/
-(cd frontend && npx vitest run)            # 96 tests
+(cd frontend && npx vitest run)            # 132 tests
 (cd frontend && npm run lint && npm run build)
 ```
 
@@ -156,8 +165,8 @@ The test suite never calls a real model.
 
 ```
 backend/
-  main.py              FastAPI app: SSE streams for parse and extract, publish, documents, upload
-  pipeline/            parse (Docling), llm (Ollama / watsonx), extract, consolidate, conflicts, merge, validate, match, documents
+  main.py              FastAPI app: SSE streams for parse and extract, publish, documents, upload, progress, insights
+  pipeline/            parse (Docling), llm (Ollama / watsonx), extract, consolidate, conflicts, merge, owners, insights, validate, match, documents
   schemas/             JSON schemas for model output and the map
   eval/                evaluate.py, ground_truth.json, REPORT.md
   data/pdfs/           the five Northwind Labs sample PDFs
@@ -173,4 +182,4 @@ docs/screenshots/      screenshots used in this README
 
 ## How it was built
 
-Onboarding Metro was built with **IBM Bob** (Bob Shell) as the primary development tool. The work was split into small, scoped tasks: one feature, a short list of files, and an exact test command to run. Bob wrote the pipeline, the API, the evaluation and the app's core components, and ran each task's tests before reporting back. Each result was reviewed, run against the real documents, and fed back to Bob as the next fix.
+Onboarding Metro was built with **IBM Bob** (Bob Shell) as the primary development tool. The work was split into small, scoped tasks: one feature, a short list of files, and an exact test command to run. Bob wrote the pipeline, the API, the evaluation and the app's core components, and ran each task's tests before reporting back. Each result was reviewed, run against the real documents, and fed back to Bob as the next fix. More detail: [docs/built-with-ibm-bob.md](docs/built-with-ibm-bob.md).

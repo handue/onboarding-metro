@@ -1,1 +1,827 @@
-{"map":{"version":1,"title":"Northwind Labs onboarding","lines":[{"id":"tools","name":"Tools","color":"#2457D6"},{"id":"people","name":"People","color":"#C2480A"},{"id":"policies","name":"Policies","color":"#0B7D6E"}],"stations":[{"id":"github_access","name":"GitHub Access (Engineers Only)","label":"GitHub Access","line":"people","lines":["people","tools"],"day":2,"topic_key":"github_access","roles":["Engineer"],"tasks":["Create a personal GitHub account at github.com if you do not have one, or use your existing account.","Add your GitHub username to the Engineering Onboarding sheet linked from the #eng-onboarding Slack channel.","Your manager will add you to the NorthwindLabs GitHub organization. You will receive an invitation email; accept it within 24 hours.","Clone the nw-platform repository and confirm you can push a test branch.","Request GitHub access for the repositories listed in the Engineering Onboarding Confluence page"],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"By the end of your first week, request GitHub access for the repositories listed in the Engineering Onboarding Confluence page. Your manager must approve the request before access is granted.","match":100},{"doc":"IT_Setup_Guide.pdf","page":3,"quote":"GitHub Access (Engineers Only) Create a personal GitHub account at github.com if you do not have one, or use your existing account. Add your GitHub username to the Engineering Onboarding sheet linked from the #eng-onboarding Slack channel. Your manager will add you to the NorthwindLabs GitHub organization. You will receive an invitation email; accept it within 24 hours. Clone the nw-platform repository and confirm you can push a test branch.","match":100}],"status":"conflict","review_reason":null,"conflict":{"summary":"Both documents require manager approval, but 'IT_Setup_Guide.pdf' suggests creating a GitHub account and adding username to a sheet, while 'Employee_Handbook.pdf' does not mention these steps.","a":{"doc":"Employee_Handbook.pdf","page":2,"quote":"By the end of your first week, request GitHub access for the repositories listed in the Engineering Onboarding Confluence page. Your manager must approve the request before access is granted."},"b":{"doc":"IT_Setup_Guide.pdf","page":3,"quote":"GitHub Access (Engineers Only) Create a personal GitHub account at github.com if you do not have one, or use your existing account. Add your GitHub username to the Engineering Onboarding sheet linked from the #eng-onboarding Slack channel. Your manager will add you to the NorthwindLabs GitHub organization. You will receive an invitation email; accept it within 24 hours. Clone the nw-platform repository and confirm you can push a test branch."},"resolution":null}},{"id":"two_factor_authentication","name":"Set up Two-Factor Authentication","label":"Two-Factor","line":"tools","lines":["tools"],"day":1,"topic_key":"two_factor_authentication","roles":["All"],"tasks":["Download the Okta Verify app on your mobile device (iOS or Android).","Navigate to accounts.northwind.example and click Set up 2FA.","Scan the QR code displayed on screen with Okta Verify.","Enter the 6-digit code shown in the app to confirm the enrollment.","Store the backup recovery codes in 1Password under the entry Northwind Account.","Enroll using Okta Verify or a hardware key (YubiKey)","Set up Password Manager","Store all passwords for Northwind-managed systems in the company-approved password manager (1Password)"],"sources":[{"doc":"IT_Setup_Guide.pdf","page":1,"quote":"Two-factor authentication is mandatory for every Northwind account. Download the Okta Verify app on your mobile device (iOS or Android). Navigate to accounts.northwind.example and click Set up 2FA. Scan the QR code displayed on screen with Okta Verify. Enter the 6-digit code shown in the app to confirm the enrollment. Store the backup recovery codes in 1Password under the entry Northwind Account. You must complete 2FA setup by the end of Day 1.","match":100},{"doc":"Security_Policy.pdf","page":1,"quote":"Two-factor authentication is required on all accounts connected to Northwind systems. … New employees must complete 2FA enrollment within their first week of joining Northwind Labs. Accounts without 2FA are automatically suspended after the grace period ends.","match":100},{"doc":"Security_Policy.pdf","page":2,"quote":"All passwords for Northwind-managed systems must meet the following requirements: Minimum 14 characters At least one uppercase letter, one lowercase letter, one digit, and one special character Must not reuse the last 12 passwords Must be stored in the company-approved password manager (1Password); do not write passwords on paper or store them in plain text files","match":99}],"status":"conflict","review_reason":null,"conflict":{"summary":"IT_Setup_Guide.pdf mandates 2FA setup by Day 1, while Security_Policy.pdf requires it within the first week, with automatic suspension for non-compliance.","a":{"doc":"IT_Setup_Guide.pdf","page":1,"quote":"Two-factor authentication is mandatory for every Northwind account. Download the Okta Verify app on your mobile device (iOS or Android). Navigate to accounts.northwind.example and click Set up 2FA. Scan the QR code displayed on screen with Okta Verify. Enter the 6-digit code shown in the app to confirm the enrollment. Store the backup recovery codes in 1Password under the entry Northwind Account. You must complete 2FA setup by the end of Day 1."},"b":{"doc":"Security_Policy.pdf","page":1,"quote":"Two-factor authentication is required on all accounts connected to Northwind systems. … New employees must complete 2FA enrollment within their first week of joining Northwind Labs. Accounts without 2FA are automatically suspended after the grace period ends."},"resolution":null}},{"id":"post_self_introduction","name":"Post a Brief Self-Introduction","label":"Post a Brief","line":"people","lines":["people"],"day":1,"topic_key":"post_self_introduction","roles":["All"],"tasks":["Post a brief self-introduction in the #introductions Slack channel","Join your team Slack channel and introduce yourself","Add yourself to the team page on Confluence"],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"Post a brief self-introduction in the #introductions Slack channel.","match":100},{"doc":"Team_Directory.pdf","page":3,"quote":"Complete these steps to get connected during your first week: Post a self-introduction in #introductions (name, role, fun fact, photo optional). Join your team Slack channel and introduce yourself. Add yourself to the team page on Confluence (your buddy will walk you through this).","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"book_1_1_with_manager","name":"Book a 1:1 with your Direct Manager","label":"1:1","line":"people","lines":["people"],"day":1,"topic_key":"book_1_1_with_manager","roles":["All"],"tasks":["Book a 1:1 with your direct manager for every week in your first 90 days","Book your recurring 1:1 with your manager"],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"Book a 1:1 with your direct manager for every week in your first 90 days.","match":100},{"doc":"Team_Directory.pdf","page":3,"quote":"Book your recurring 1:1 with your manager (ask your manager for their preferred scheduling tool - most use Calendly).","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"security_awareness_training","name":"Complete Security Awareness Training","label":"Security Awareness","line":"policies","lines":["policies"],"day":5,"topic_key":"security_awareness_training","roles":["All"],"tasks":["Complete security awareness training in the Learning Portal","Report Security Incidents","Email security@northwind.example with subject line SECURITY INCIDENT if you suspect a security incident","Use Company Equipment Responsibly","Use company-issued equipment for limited personal use without interfering with work duties or introducing security risks","Understand Data Classification","Learn about Public, Internal, Confidential, and Restricted data levels"],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"week (Day 5) you must complete: Complete security awareness training in the Learning Portal. The module takes roughly 45 minutes. You will receive a completion certificate by email.","match":100},{"doc":"Security_Policy.pdf","page":2,"quote":"All employees must complete the Security Awareness Training module in the Learning Portal within their first week.","match":100},{"doc":"Security_Policy.pdf","page":4,"quote":"If you suspect a security incident (phishing email received, account compromise, lost device, unauthorized access), report it immediately: Email security@northwind.example with subject line SECURITY INCIDENT. Do not attempt to investigate or remediate the incident yourself. Preserve all evidence (do not delete emails, do not reboot the affected device until instructed).","match":100},{"doc":"Security_Policy.pdf","page":3,"quote":"Use Company-issued equipment may be used for limited personal use that does not interfere with work duties, does not involve prohibited content, and does not introduce security risks","match":99},{"doc":"Security_Policy.pdf","page":3,"quote":"Northwind Labs classifies data into four levels: Public, Internal, Confidential, and Restricted. Employees must handle all data at the appropriate classification level.","match":64}],"status":"conflict","review_reason":null,"conflict":{"summary":"Both documents require completion of the Security Awareness Training module within the first week, but Employee_Handbook.pdf specifies the module takes 45 minutes, while Security_Policy.pdf does not mention the duration.","a":{"doc":"Employee_Handbook.pdf","page":2,"quote":"week (Day 5) you must complete: Complete security awareness training in the Learning Portal. The module takes roughly 45 minutes. You will receive a completion certificate by email."},"b":{"doc":"Security_Policy.pdf","page":2,"quote":"All employees must complete the Security Awareness Training module in the Learning Portal within their first week."},"resolution":null}},{"id":"return_equipment","name":"Return Equipment Within 24 Hours","label":"Equipment Within 24","line":"policies","lines":["policies","tools"],"day":5,"topic_key":"return_equipment","roles":["All"],"tasks":["Return equipment within 24 hours of your last day"],"sources":[{"doc":"Employee_Handbook.pdf","page":3,"quote":"equipment must be returned within 24 hours of your last day. Devices must be wiped to factory settings. Failure to return equipment on time may result in the cost being deducted from the final paycheck.","match":100},{"doc":"IT_Setup_Guide.pdf","page":3,"quote":"If you leave the company, all Northwind-issued equipment is subject to return. There is a 48-hour return window starting from the date and time recorded as your final day in BambooHR. Equipment returned after this window may incur charges. Coordinate pickup or drop-off with the IT desk (it-help@northwind.example).","match":100}],"status":"conflict","review_reason":null,"conflict":{"summary":"Employee_Handbook.pdf states a 24-hour return window, while IT_Setup_Guide.pdf states a 48-hour return window.","a":{"doc":"Employee_Handbook.pdf","page":3,"quote":"equipment must be returned within 24 hours of your last day. Devices must be wiped to factory settings. Failure to return equipment on time may result in the cost being deducted from the final paycheck."},"b":{"doc":"IT_Setup_Guide.pdf","page":3,"quote":"If you leave the company, all Northwind-issued equipment is subject to return. There is a 48-hour return window starting from the date and time recorded as your final day in BambooHR. Equipment returned after this window may incur charges. Coordinate pickup or drop-off with the IT desk (it-help@northwind.example)."},"resolution":null}},{"id":"dev_env_setup","name":"Dev Environment Setup (Engineers Only)","label":"Dev Environment Setup","line":"policies","lines":["policies"],"day":2,"topic_key":"dev_env_setup","roles":["Engineer"],"tasks":["Complete the dev environment setup using the scripts/bootstrap.sh script in nw-platform. It installs the required Node and Python versions, sets up pre-commit hooks, and runs the test suite to confirm the environment is healthy."],"sources":[{"doc":"IT_Setup_Guide.pdf","page":3,"quote":"Engineers only: Complete the dev environment setup using the scripts/bootstrap.sh script in nw-platform. It installs the required Node and Python versions, sets up pre-commit hooks, and runs the test suite to confirm the environment is healthy.","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"crm_provisioning","name":"Provision CRM account (Sales only)","label":"CRM account","line":"tools","lines":["tools"],"day":5,"topic_key":"crm_provisioning","roles":["Sales"],"tasks":["Work with your manager to get your CRM account provisioned in Salesforce"],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"By the end of your first week, work with your manager to get your CRM account provisioned in Salesforce.","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"figma_seat","name":"Request Figma seat (Designers only)","label":"Figma seat","line":"tools","lines":["tools"],"day":5,"topic_key":"figma_seat","roles":["Designer"],"tasks":["Request a Figma seat from your design lead and schedule the design system walkthrough"],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"By the end of your first week, request a Figma seat from your design lead and schedule the design system walkthrough.","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"design_walkthrough","name":"Complete design system walkthrough (Designers only)","label":"Design system","line":"policies","lines":["policies"],"day":10,"topic_key":"design_walkthrough","roles":["Designer"],"tasks":["Complete the design system walkthrough if you are a Designer"],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"Within 10 Business Days … Complete the design system walkthrough if you are a Designer.","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"pipeline_review","name":"Complete first pipeline review meeting (Sales team)","label":"First pipeline review","line":"policies","lines":["policies"],"day":10,"topic_key":"pipeline_review","roles":["Sales"],"tasks":["Complete the first pipeline review meeting if you are on the Sales team"],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"Within 10 Business Days Complete the first pipeline review meeting if you are on the Sales team.","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"on_call_shadowing","name":"Complete on-call shadowing (Engineering team)","label":"On-call shadowing","line":"policies","lines":["policies"],"day":10,"topic_key":"on_call_shadowing","roles":["Engineer"],"tasks":["Complete on-call shadowing for one full on-call rotation if you are on an Engineering team"],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"Within 10 Business Days … Complete on-call shadowing for one full on-call rotation if you are on an Engineering team.","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"laptop_setup","name":"Set up laptop and account","label":"Laptop","line":"tools","lines":["tools"],"day":1,"topic_key":"laptop_setup","roles":["All"],"tasks":["Collect laptop from IT desk","Confirm OS username matches company email","Sign Employment Agreement and Code of Conduct form in BambooHR","Attend HR Orientation session","Meet Onboarding Buddy"],"sources":[{"doc":"Employee_Handbook.pdf","page":1,"quote":"Collect your laptop from the IT desk on the second floor and confirm that your OS username matches your company email (you@northwind.example). Sign the Employment Agreement and Code of Conduct form in BambooHR. HR will send the DocuSign link to your personal email before 9 a.m. … Attend the HR Orientation session at 10 a.m. in the Cascades room (or Zoom link in the calendar invite for remote employees). The session covers benefits enrollment, leave policies, and the company culture overview. Meet your Onboarding Buddy - your manager will introduce you over Slack before lunch. Set up your password manager account using the IT welcome email (see IT Setup Guide for step-by-step instructions).","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"slack_connection","name":"Connect to Slack","label":"Slack","line":"people","lines":["people"],"day":1,"topic_key":"slack_connection","roles":["All"],"tasks":["Install Slack from slack.com/downloads.","Sign in to the northwindlabs Slack workspace using your Okta SSO credentials.","Join #general, #engineering, #announcements, #introductions, and your team channel.","Enable desktop and mobile notifications."],"sources":[{"doc":"IT_Setup_Guide.pdf","page":2,"quote":"Install Slack from slack.com/downloads. Sign in to the northwindlabs Slack workspace using your Okta SSO credentials. … #general, #engineering, #announcements, #introductions, and your team channel (e.g., … Enable desktop and mobile notifications so you do not miss time-sensitive messages.","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"software_installation","name":"Install Required Software","label":"Required Software","line":"tools","lines":["tools"],"day":1,"topic_key":"software_installation","roles":["All"],"tasks":["Install 1Password desktop app from 1password.com/downloads.","Install Zoom from zoom.us/download.","Install Slack (see Step 3).","Install VPN client (Tailscale) from download from tailscale.com; authenticate with Okta SSO."],"sources":[{"doc":"IT_Setup_Guide.pdf","page":2,"quote":"Install the following tools before the end of Day 1: 1Password desktop app - 1password.com/downloads Zoom - zoom.us/download Slack - see Step 3 VPN client (Tailscale) - download from tailscale.com; authenticate with Okta SSO","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"account_activation","name":"Activate Northwind Account","label":"Northwind Account","line":"tools","lines":["tools"],"day":1,"topic_key":"account_activation","roles":["All"],"tasks":["Open the activation link in the welcome email sent to your personal address.","Set a password of at least 14 characters containing uppercase, lowercase, a digit, and a special character.","Save the password in the company password manager (1Password)."],"sources":[{"doc":"IT_Setup_Guide.pdf","page":1,"quote":"Open the activation link in the welcome email sent to your personal address. Set a password of at least 14 characters containing uppercase, lowercase, a digit, and a special character. Save the password in the company password manager (1Password).","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"tailscale_setup","name":"Configure VPN","label":"VPN","line":"tools","lines":["tools"],"day":1,"topic_key":"tailscale_setup","roles":["All"],"tasks":["Install Tailscale (see Step 4).","Log in and authenticate with your Northwind Okta account.","Verify connectivity by pinging internal.northwind.example from a terminal."],"sources":[{"doc":"IT_Setup_Guide.pdf","page":3,"quote":"Tailscale provides zero-config VPN access to internal services. Install Tailscale (see Step 4). Click Log in and authenticate with your Northwind Okta account. Verify connectivity by pinging internal.northwind.example from a terminal. Tailscale must be active whenever you access internal services from outside the office.","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"meet_buddy","name":"Meet Onboarding Buddy","label":"Onboarding Buddy","line":"people","lines":["people"],"day":1,"topic_key":"meet_buddy","roles":["All"],"tasks":["Introduce yourself to the team on Day 1","Schedule a team introduction meeting within your first week"],"sources":[{"doc":"Team_Directory.pdf","page":3,"quote":"from your Onboarding Buddy by noon … Introduce you to the team on Day 1 (over Slack or in person). Schedule a team introduction meeting within your first week.","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"attend_all_hands","name":"Attend All-Hands Meeting","label":"All-Hands Meeting","line":"people","lines":["people"],"day":1,"topic_key":"attend_all_hands","roles":["All"],"tasks":["Attend the weekly all-hands meeting"],"sources":[{"doc":"Team_Directory.pdf","page":3,"quote":"Attend the weekly all-hands meeting (every Thursday at 10 a.m. … calendar invite sent on Day 1).","match":100}],"status":"ok","review_reason":null,"conflict":null},{"id":"benefits_enrollment","name":"Complete benefits enrollment","label":"Benefits enrollment","line":"policies","lines":["policies"],"day":5,"topic_key":"benefits_enrollment","roles":["All"],"tasks":["Complete the benefits enrollment form in BambooHR (see Benefits Overview for deadlines)","Know Parental Leave Details","12 weeks fully paid, available to all parents regardless of gender. Notify People Operations at least 60 days before the expected leave start date.","Know Sick Leave Policy","Sick days are covered by the flexible PTO balance. There is no separate sick-leave bank.","Read and acknowledge Code of Conduct","Understand Leave Policy","Understand the flexible PTO model and notice requirements for planned leave and parental leave."],"sources":[{"doc":"Employee_Handbook.pdf","page":2,"quote":"Complete the benefits enrollment form in BambooHR (see Benefits Overview for deadlines).","match":100},{"doc":"Benefits_Overview.pdf","page":2,"quote":"Parental leave: 12 weeks fully paid, available to all parents regardless of gender. Notify People Operations at least 60 days before the expected leave start date.","match":100},{"doc":"Benefits_Overview.pdf","page":2,"quote":"there is no separate sick-leave bank; sick days are covered by the flexible PTO balance.","match":100},{"doc":"Employee_Handbook.pdf","page":3,"quote":"All employees must read and acknowledge the Code of Conduct. You will sign the acknowledgment form in DocuSign by the end of your first week. The full Code of Conduct is available on the Confluence intranet.","match":100},{"doc":"Benefits_Overview.pdf","page":2,"quote":"Northwind Labs operates a flexible PTO model. There is no fixed cap; employees are expected to take PTO in a manner that does not disrupt team delivery. … a minimum of 5 business days notice is required for planned absences to allow for coverage planning.","match":100}],"status":"ok","review_reason":null,"conflict":null}],"meta":{"provider":"ollama","model":"granite3.3:8b","generated_at":"2026-11-25T08:11:12.559158+00:00","sample":false,"ai_stats":{"documents":5,"pages":20,"tasks_extracted":34,"flagged_at_extraction":2,"out_of_scope":6,"groups_after_merge":29,"near_duplicates":0,"conflict_candidates":5,"conflicts_confirmed":4,"absorbed":8,"stations":20}}},"eval":{"provider":"ollama","model":"granite3.3:8b","map_generated_at":"2026-11-25T08:11:12.559158+00:00","evaluated_at":"2026-11-25T08:11:42.643509+00:00","ai_stations":20,"gt_stations":18,"matched":14,"precision":0.7,"recall":0.778,"line_accuracy":0.857,"day_exact":0.786,"conflicts_flagged":4,"conflicts_correct":2,"conflict_recall":0.667,"conflict_precision":0.5,"sources_total":34,"sources_verified":33,"flagged_for_review":0,"covered":17,"coverage":0.944}}
+{
+  "map": {
+    "version": 1,
+    "title": "Northwind Labs onboarding",
+    "lines": [
+      {
+        "id": "tools",
+        "name": "Tools",
+        "color": "#2457D6"
+      },
+      {
+        "id": "people",
+        "name": "People",
+        "color": "#C2480A"
+      },
+      {
+        "id": "policies",
+        "name": "Policies",
+        "color": "#0B7D6E"
+      }
+    ],
+    "stations": [
+      {
+        "id": "github_access",
+        "name": "GitHub Access (Engineers Only)",
+        "label": "GitHub Access",
+        "line": "people",
+        "lines": [
+          "people",
+          "tools"
+        ],
+        "day": 2,
+        "topic_key": "github_access",
+        "roles": [
+          "Engineer"
+        ],
+        "tasks": [
+          "Create a personal GitHub account at github.com if you do not have one, or use your existing account.",
+          "Add your GitHub username to the Engineering Onboarding sheet linked from the #eng-onboarding Slack channel.",
+          "Your manager will add you to the NorthwindLabs GitHub organization. You will receive an invitation email; accept it within 24 hours.",
+          "Clone the nw-platform repository and confirm you can push a test branch.",
+          "Request GitHub access for the repositories listed in the Engineering Onboarding Confluence page"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "By the end of your first week, request GitHub access for the repositories listed in the Engineering Onboarding Confluence page. Your manager must approve the request before access is granted.",
+            "match": 100
+          },
+          {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 3,
+            "quote": "GitHub Access (Engineers Only) Create a personal GitHub account at github.com if you do not have one, or use your existing account. Add your GitHub username to the Engineering Onboarding sheet linked from the #eng-onboarding Slack channel. Your manager will add you to the NorthwindLabs GitHub organization. You will receive an invitation email; accept it within 24 hours. Clone the nw-platform repository and confirm you can push a test branch.",
+            "match": 100
+          }
+        ],
+        "status": "conflict",
+        "review_reason": null,
+        "conflict": {
+          "summary": "Both documents require manager approval, but 'IT_Setup_Guide.pdf' suggests creating a GitHub account and adding username to a sheet, while 'Employee_Handbook.pdf' does not mention these steps.",
+          "a": {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "By the end of your first week, request GitHub access for the repositories listed in the Engineering Onboarding Confluence page. Your manager must approve the request before access is granted."
+          },
+          "b": {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 3,
+            "quote": "GitHub Access (Engineers Only) Create a personal GitHub account at github.com if you do not have one, or use your existing account. Add your GitHub username to the Engineering Onboarding sheet linked from the #eng-onboarding Slack channel. Your manager will add you to the NorthwindLabs GitHub organization. You will receive an invitation email; accept it within 24 hours. Clone the nw-platform repository and confirm you can push a test branch."
+          },
+          "resolution": null
+        },
+        "owner": "IT"
+      },
+      {
+        "id": "two_factor_authentication",
+        "name": "Set up Two-Factor Authentication",
+        "label": "Two-Factor",
+        "line": "tools",
+        "lines": [
+          "tools"
+        ],
+        "day": 1,
+        "topic_key": "two_factor_authentication",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Download the Okta Verify app on your mobile device (iOS or Android).",
+          "Navigate to accounts.northwind.example and click Set up 2FA.",
+          "Scan the QR code displayed on screen with Okta Verify.",
+          "Enter the 6-digit code shown in the app to confirm the enrollment.",
+          "Store the backup recovery codes in 1Password under the entry Northwind Account.",
+          "Enroll using Okta Verify or a hardware key (YubiKey)",
+          "Set up Password Manager",
+          "Store all passwords for Northwind-managed systems in the company-approved password manager (1Password)"
+        ],
+        "sources": [
+          {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 1,
+            "quote": "Two-factor authentication is mandatory for every Northwind account. Download the Okta Verify app on your mobile device (iOS or Android). Navigate to accounts.northwind.example and click Set up 2FA. Scan the QR code displayed on screen with Okta Verify. Enter the 6-digit code shown in the app to confirm the enrollment. Store the backup recovery codes in 1Password under the entry Northwind Account. You must complete 2FA setup by the end of Day 1.",
+            "match": 100
+          },
+          {
+            "doc": "Security_Policy.pdf",
+            "page": 1,
+            "quote": "Two-factor authentication is required on all accounts connected to Northwind systems. \u2026 New employees must complete 2FA enrollment within their first week of joining Northwind Labs. Accounts without 2FA are automatically suspended after the grace period ends.",
+            "match": 100
+          },
+          {
+            "doc": "Security_Policy.pdf",
+            "page": 2,
+            "quote": "All passwords for Northwind-managed systems must meet the following requirements: Minimum 14 characters At least one uppercase letter, one lowercase letter, one digit, and one special character Must not reuse the last 12 passwords Must be stored in the company-approved password manager (1Password); do not write passwords on paper or store them in plain text files",
+            "match": 99
+          }
+        ],
+        "status": "conflict",
+        "review_reason": null,
+        "conflict": {
+          "summary": "IT_Setup_Guide.pdf mandates 2FA setup by Day 1, while Security_Policy.pdf requires it within the first week, with automatic suspension for non-compliance.",
+          "a": {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 1,
+            "quote": "Two-factor authentication is mandatory for every Northwind account. Download the Okta Verify app on your mobile device (iOS or Android). Navigate to accounts.northwind.example and click Set up 2FA. Scan the QR code displayed on screen with Okta Verify. Enter the 6-digit code shown in the app to confirm the enrollment. Store the backup recovery codes in 1Password under the entry Northwind Account. You must complete 2FA setup by the end of Day 1."
+          },
+          "b": {
+            "doc": "Security_Policy.pdf",
+            "page": 1,
+            "quote": "Two-factor authentication is required on all accounts connected to Northwind systems. \u2026 New employees must complete 2FA enrollment within their first week of joining Northwind Labs. Accounts without 2FA are automatically suspended after the grace period ends."
+          },
+          "resolution": null
+        },
+        "owner": "IT"
+      },
+      {
+        "id": "post_self_introduction",
+        "name": "Post a Brief Self-Introduction",
+        "label": "Post a Brief",
+        "line": "people",
+        "lines": [
+          "people"
+        ],
+        "day": 1,
+        "topic_key": "post_self_introduction",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Post a brief self-introduction in the #introductions Slack channel",
+          "Join your team Slack channel and introduce yourself",
+          "Add yourself to the team page on Confluence"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "Post a brief self-introduction in the #introductions Slack channel.",
+            "match": 100
+          },
+          {
+            "doc": "Team_Directory.pdf",
+            "page": 3,
+            "quote": "Complete these steps to get connected during your first week: Post a self-introduction in #introductions (name, role, fun fact, photo optional). Join your team Slack channel and introduce yourself. Add yourself to the team page on Confluence (your buddy will walk you through this).",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "Buddy"
+      },
+      {
+        "id": "book_1_1_with_manager",
+        "name": "Book a 1:1 with your Direct Manager",
+        "label": "1:1",
+        "line": "people",
+        "lines": [
+          "people"
+        ],
+        "day": 1,
+        "topic_key": "book_1_1_with_manager",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Book a 1:1 with your direct manager for every week in your first 90 days",
+          "Book your recurring 1:1 with your manager"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "Book a 1:1 with your direct manager for every week in your first 90 days.",
+            "match": 100
+          },
+          {
+            "doc": "Team_Directory.pdf",
+            "page": 3,
+            "quote": "Book your recurring 1:1 with your manager (ask your manager for their preferred scheduling tool - most use Calendly).",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "Manager"
+      },
+      {
+        "id": "security_awareness_training",
+        "name": "Complete Security Awareness Training",
+        "label": "Security Awareness",
+        "line": "policies",
+        "lines": [
+          "policies"
+        ],
+        "day": 5,
+        "topic_key": "security_awareness_training",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Complete security awareness training in the Learning Portal",
+          "Report Security Incidents",
+          "Email security@northwind.example with subject line SECURITY INCIDENT if you suspect a security incident",
+          "Use Company Equipment Responsibly",
+          "Use company-issued equipment for limited personal use without interfering with work duties or introducing security risks",
+          "Understand Data Classification",
+          "Learn about Public, Internal, Confidential, and Restricted data levels"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "week (Day 5) you must complete: Complete security awareness training in the Learning Portal. The module takes roughly 45 minutes. You will receive a completion certificate by email.",
+            "match": 100
+          },
+          {
+            "doc": "Security_Policy.pdf",
+            "page": 2,
+            "quote": "All employees must complete the Security Awareness Training module in the Learning Portal within their first week.",
+            "match": 100
+          },
+          {
+            "doc": "Security_Policy.pdf",
+            "page": 4,
+            "quote": "If you suspect a security incident (phishing email received, account compromise, lost device, unauthorized access), report it immediately: Email security@northwind.example with subject line SECURITY INCIDENT. Do not attempt to investigate or remediate the incident yourself. Preserve all evidence (do not delete emails, do not reboot the affected device until instructed).",
+            "match": 100
+          },
+          {
+            "doc": "Security_Policy.pdf",
+            "page": 3,
+            "quote": "Use Company-issued equipment may be used for limited personal use that does not interfere with work duties, does not involve prohibited content, and does not introduce security risks",
+            "match": 99
+          },
+          {
+            "doc": "Security_Policy.pdf",
+            "page": 3,
+            "quote": "Northwind Labs classifies data into four levels: Public, Internal, Confidential, and Restricted. Employees must handle all data at the appropriate classification level.",
+            "match": 64
+          }
+        ],
+        "status": "conflict",
+        "review_reason": null,
+        "conflict": {
+          "summary": "Both documents require completion of the Security Awareness Training module within the first week, but Employee_Handbook.pdf specifies the module takes 45 minutes, while Security_Policy.pdf does not mention the duration.",
+          "a": {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "week (Day 5) you must complete: Complete security awareness training in the Learning Portal. The module takes roughly 45 minutes. You will receive a completion certificate by email."
+          },
+          "b": {
+            "doc": "Security_Policy.pdf",
+            "page": 2,
+            "quote": "All employees must complete the Security Awareness Training module in the Learning Portal within their first week."
+          },
+          "resolution": null
+        },
+        "owner": "IT"
+      },
+      {
+        "id": "return_equipment",
+        "name": "Return Equipment Within 24 Hours",
+        "label": "Equipment Within 24",
+        "line": "policies",
+        "lines": [
+          "policies",
+          "tools"
+        ],
+        "day": 5,
+        "topic_key": "return_equipment",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Return equipment within 24 hours of your last day"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 3,
+            "quote": "equipment must be returned within 24 hours of your last day. Devices must be wiped to factory settings. Failure to return equipment on time may result in the cost being deducted from the final paycheck.",
+            "match": 100
+          },
+          {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 3,
+            "quote": "If you leave the company, all Northwind-issued equipment is subject to return. There is a 48-hour return window starting from the date and time recorded as your final day in BambooHR. Equipment returned after this window may incur charges. Coordinate pickup or drop-off with the IT desk (it-help@northwind.example).",
+            "match": 100
+          }
+        ],
+        "status": "conflict",
+        "review_reason": null,
+        "conflict": {
+          "summary": "Employee_Handbook.pdf states a 24-hour return window, while IT_Setup_Guide.pdf states a 48-hour return window.",
+          "a": {
+            "doc": "Employee_Handbook.pdf",
+            "page": 3,
+            "quote": "equipment must be returned within 24 hours of your last day. Devices must be wiped to factory settings. Failure to return equipment on time may result in the cost being deducted from the final paycheck."
+          },
+          "b": {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 3,
+            "quote": "If you leave the company, all Northwind-issued equipment is subject to return. There is a 48-hour return window starting from the date and time recorded as your final day in BambooHR. Equipment returned after this window may incur charges. Coordinate pickup or drop-off with the IT desk (it-help@northwind.example)."
+          },
+          "resolution": null
+        },
+        "owner": "IT"
+      },
+      {
+        "id": "dev_env_setup",
+        "name": "Dev Environment Setup (Engineers Only)",
+        "label": "Dev Environment Setup",
+        "line": "policies",
+        "lines": [
+          "policies"
+        ],
+        "day": 2,
+        "topic_key": "dev_env_setup",
+        "roles": [
+          "Engineer"
+        ],
+        "tasks": [
+          "Complete the dev environment setup using the scripts/bootstrap.sh script in nw-platform. It installs the required Node and Python versions, sets up pre-commit hooks, and runs the test suite to confirm the environment is healthy."
+        ],
+        "sources": [
+          {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 3,
+            "quote": "Engineers only: Complete the dev environment setup using the scripts/bootstrap.sh script in nw-platform. It installs the required Node and Python versions, sets up pre-commit hooks, and runs the test suite to confirm the environment is healthy.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "IT"
+      },
+      {
+        "id": "crm_provisioning",
+        "name": "Provision CRM account (Sales only)",
+        "label": "CRM account",
+        "line": "tools",
+        "lines": [
+          "tools"
+        ],
+        "day": 5,
+        "topic_key": "crm_provisioning",
+        "roles": [
+          "Sales"
+        ],
+        "tasks": [
+          "Work with your manager to get your CRM account provisioned in Salesforce"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "By the end of your first week, work with your manager to get your CRM account provisioned in Salesforce.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "IT"
+      },
+      {
+        "id": "figma_seat",
+        "name": "Request Figma seat (Designers only)",
+        "label": "Figma seat",
+        "line": "tools",
+        "lines": [
+          "tools"
+        ],
+        "day": 5,
+        "topic_key": "figma_seat",
+        "roles": [
+          "Designer"
+        ],
+        "tasks": [
+          "Request a Figma seat from your design lead and schedule the design system walkthrough"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "By the end of your first week, request a Figma seat from your design lead and schedule the design system walkthrough.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "Manager"
+      },
+      {
+        "id": "design_walkthrough",
+        "name": "Complete design system walkthrough (Designers only)",
+        "label": "Design system",
+        "line": "policies",
+        "lines": [
+          "policies"
+        ],
+        "day": 10,
+        "topic_key": "design_walkthrough",
+        "roles": [
+          "Designer"
+        ],
+        "tasks": [
+          "Complete the design system walkthrough if you are a Designer"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "Within 10 Business Days \u2026 Complete the design system walkthrough if you are a Designer.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "Manager"
+      },
+      {
+        "id": "pipeline_review",
+        "name": "Complete first pipeline review meeting (Sales team)",
+        "label": "First pipeline review",
+        "line": "policies",
+        "lines": [
+          "policies"
+        ],
+        "day": 10,
+        "topic_key": "pipeline_review",
+        "roles": [
+          "Sales"
+        ],
+        "tasks": [
+          "Complete the first pipeline review meeting if you are on the Sales team"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "Within 10 Business Days Complete the first pipeline review meeting if you are on the Sales team.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "Manager"
+      },
+      {
+        "id": "on_call_shadowing",
+        "name": "Complete on-call shadowing (Engineering team)",
+        "label": "On-call shadowing",
+        "line": "policies",
+        "lines": [
+          "policies"
+        ],
+        "day": 10,
+        "topic_key": "on_call_shadowing",
+        "roles": [
+          "Engineer"
+        ],
+        "tasks": [
+          "Complete on-call shadowing for one full on-call rotation if you are on an Engineering team"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "Within 10 Business Days \u2026 Complete on-call shadowing for one full on-call rotation if you are on an Engineering team.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "Manager"
+      },
+      {
+        "id": "laptop_setup",
+        "name": "Set up laptop and account",
+        "label": "Laptop",
+        "line": "tools",
+        "lines": [
+          "tools"
+        ],
+        "day": 1,
+        "topic_key": "laptop_setup",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Collect laptop from IT desk",
+          "Confirm OS username matches company email",
+          "Sign Employment Agreement and Code of Conduct form in BambooHR",
+          "Attend HR Orientation session",
+          "Meet Onboarding Buddy"
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 1,
+            "quote": "Collect your laptop from the IT desk on the second floor and confirm that your OS username matches your company email (you@northwind.example). Sign the Employment Agreement and Code of Conduct form in BambooHR. HR will send the DocuSign link to your personal email before 9 a.m. \u2026 Attend the HR Orientation session at 10 a.m. in the Cascades room (or Zoom link in the calendar invite for remote employees). The session covers benefits enrollment, leave policies, and the company culture overview. Meet your Onboarding Buddy - your manager will introduce you over Slack before lunch. Set up your password manager account using the IT welcome email (see IT Setup Guide for step-by-step instructions).",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "IT"
+      },
+      {
+        "id": "slack_connection",
+        "name": "Connect to Slack",
+        "label": "Slack",
+        "line": "people",
+        "lines": [
+          "people"
+        ],
+        "day": 1,
+        "topic_key": "slack_connection",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Install Slack from slack.com/downloads.",
+          "Sign in to the northwindlabs Slack workspace using your Okta SSO credentials.",
+          "Join #general, #engineering, #announcements, #introductions, and your team channel.",
+          "Enable desktop and mobile notifications."
+        ],
+        "sources": [
+          {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 2,
+            "quote": "Install Slack from slack.com/downloads. Sign in to the northwindlabs Slack workspace using your Okta SSO credentials. \u2026 #general, #engineering, #announcements, #introductions, and your team channel (e.g., \u2026 Enable desktop and mobile notifications so you do not miss time-sensitive messages.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "IT"
+      },
+      {
+        "id": "software_installation",
+        "name": "Install Required Software",
+        "label": "Required Software",
+        "line": "tools",
+        "lines": [
+          "tools"
+        ],
+        "day": 1,
+        "topic_key": "software_installation",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Install 1Password desktop app from 1password.com/downloads.",
+          "Install Zoom from zoom.us/download.",
+          "Install Slack (see Step 3).",
+          "Install VPN client (Tailscale) from download from tailscale.com; authenticate with Okta SSO."
+        ],
+        "sources": [
+          {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 2,
+            "quote": "Install the following tools before the end of Day 1: 1Password desktop app - 1password.com/downloads Zoom - zoom.us/download Slack - see Step 3 VPN client (Tailscale) - download from tailscale.com; authenticate with Okta SSO",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "IT"
+      },
+      {
+        "id": "account_activation",
+        "name": "Activate Northwind Account",
+        "label": "Northwind Account",
+        "line": "tools",
+        "lines": [
+          "tools"
+        ],
+        "day": 1,
+        "topic_key": "account_activation",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Open the activation link in the welcome email sent to your personal address.",
+          "Set a password of at least 14 characters containing uppercase, lowercase, a digit, and a special character.",
+          "Save the password in the company password manager (1Password)."
+        ],
+        "sources": [
+          {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 1,
+            "quote": "Open the activation link in the welcome email sent to your personal address. Set a password of at least 14 characters containing uppercase, lowercase, a digit, and a special character. Save the password in the company password manager (1Password).",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "IT"
+      },
+      {
+        "id": "tailscale_setup",
+        "name": "Configure VPN",
+        "label": "VPN",
+        "line": "tools",
+        "lines": [
+          "tools"
+        ],
+        "day": 1,
+        "topic_key": "tailscale_setup",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Install Tailscale (see Step 4).",
+          "Log in and authenticate with your Northwind Okta account.",
+          "Verify connectivity by pinging internal.northwind.example from a terminal."
+        ],
+        "sources": [
+          {
+            "doc": "IT_Setup_Guide.pdf",
+            "page": 3,
+            "quote": "Tailscale provides zero-config VPN access to internal services. Install Tailscale (see Step 4). Click Log in and authenticate with your Northwind Okta account. Verify connectivity by pinging internal.northwind.example from a terminal. Tailscale must be active whenever you access internal services from outside the office.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "IT"
+      },
+      {
+        "id": "meet_buddy",
+        "name": "Meet Onboarding Buddy",
+        "label": "Onboarding Buddy",
+        "line": "people",
+        "lines": [
+          "people"
+        ],
+        "day": 1,
+        "topic_key": "meet_buddy",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Introduce yourself to the team on Day 1",
+          "Schedule a team introduction meeting within your first week"
+        ],
+        "sources": [
+          {
+            "doc": "Team_Directory.pdf",
+            "page": 3,
+            "quote": "from your Onboarding Buddy by noon \u2026 Introduce you to the team on Day 1 (over Slack or in person). Schedule a team introduction meeting within your first week.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "Buddy"
+      },
+      {
+        "id": "attend_all_hands",
+        "name": "Attend All-Hands Meeting",
+        "label": "All-Hands Meeting",
+        "line": "people",
+        "lines": [
+          "people"
+        ],
+        "day": 1,
+        "topic_key": "attend_all_hands",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Attend the weekly all-hands meeting"
+        ],
+        "sources": [
+          {
+            "doc": "Team_Directory.pdf",
+            "page": 3,
+            "quote": "Attend the weekly all-hands meeting (every Thursday at 10 a.m. \u2026 calendar invite sent on Day 1).",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "Buddy"
+      },
+      {
+        "id": "benefits_enrollment",
+        "name": "Complete benefits enrollment",
+        "label": "Benefits enrollment",
+        "line": "policies",
+        "lines": [
+          "policies"
+        ],
+        "day": 5,
+        "topic_key": "benefits_enrollment",
+        "roles": [
+          "All"
+        ],
+        "tasks": [
+          "Complete the benefits enrollment form in BambooHR (see Benefits Overview for deadlines)",
+          "Know Parental Leave Details",
+          "12 weeks fully paid, available to all parents regardless of gender. Notify People Operations at least 60 days before the expected leave start date.",
+          "Know Sick Leave Policy",
+          "Sick days are covered by the flexible PTO balance. There is no separate sick-leave bank.",
+          "Read and acknowledge Code of Conduct",
+          "Understand Leave Policy",
+          "Understand the flexible PTO model and notice requirements for planned leave and parental leave."
+        ],
+        "sources": [
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 2,
+            "quote": "Complete the benefits enrollment form in BambooHR (see Benefits Overview for deadlines).",
+            "match": 100
+          },
+          {
+            "doc": "Benefits_Overview.pdf",
+            "page": 2,
+            "quote": "Parental leave: 12 weeks fully paid, available to all parents regardless of gender. Notify People Operations at least 60 days before the expected leave start date.",
+            "match": 100
+          },
+          {
+            "doc": "Benefits_Overview.pdf",
+            "page": 2,
+            "quote": "there is no separate sick-leave bank; sick days are covered by the flexible PTO balance.",
+            "match": 100
+          },
+          {
+            "doc": "Employee_Handbook.pdf",
+            "page": 3,
+            "quote": "All employees must read and acknowledge the Code of Conduct. You will sign the acknowledgment form in DocuSign by the end of your first week. The full Code of Conduct is available on the Confluence intranet.",
+            "match": 100
+          },
+          {
+            "doc": "Benefits_Overview.pdf",
+            "page": 2,
+            "quote": "Northwind Labs operates a flexible PTO model. There is no fixed cap; employees are expected to take PTO in a manner that does not disrupt team delivery. \u2026 a minimum of 5 business days notice is required for planned absences to allow for coverage planning.",
+            "match": 100
+          }
+        ],
+        "status": "ok",
+        "review_reason": null,
+        "conflict": null,
+        "owner": "HR"
+      }
+    ],
+    "meta": {
+      "provider": "ollama",
+      "model": "granite3.3:8b",
+      "generated_at": "2026-11-25T08:11:12.559158+00:00",
+      "sample": false,
+      "ai_stats": {
+        "documents": 5,
+        "pages": 20,
+        "tasks_extracted": 34,
+        "flagged_at_extraction": 2,
+        "out_of_scope": 6,
+        "groups_after_merge": 29,
+        "near_duplicates": 0,
+        "conflict_candidates": 5,
+        "conflicts_confirmed": 4,
+        "absorbed": 8,
+        "stations": 20,
+        "owners_by_model": 20
+      }
+    }
+  },
+  "eval": {
+    "provider": "ollama",
+    "model": "granite3.3:8b",
+    "map_generated_at": "2026-11-25T08:11:12.559158+00:00",
+    "evaluated_at": "2026-11-25T08:11:42.643509+00:00",
+    "ai_stations": 20,
+    "gt_stations": 18,
+    "matched": 14,
+    "precision": 0.7,
+    "recall": 0.778,
+    "line_accuracy": 0.857,
+    "day_exact": 0.786,
+    "conflicts_flagged": 4,
+    "conflicts_correct": 2,
+    "conflict_recall": 0.667,
+    "conflict_precision": 0.5,
+    "sources_total": 34,
+    "sources_verified": 33,
+    "flagged_for_review": 0,
+    "covered": 17,
+    "coverage": 0.944
+  }
+}

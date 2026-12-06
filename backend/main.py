@@ -30,6 +30,7 @@ _BACKEND = Path(__file__).parent
 _SAMPLE_MAP = _BACKEND / "data" / "sample_map.json"
 _EXTRACTED_MAP = _BACKEND / "data" / "extracted_map.json"
 _PUBLISHED_MAP = _BACKEND / "data" / "published_map.json"
+_PROGRESS = _BACKEND / "data" / "progress.json"
 _PARSED_DIR = _BACKEND / "data" / "parsed"
 _EVAL_DIR = _BACKEND / "eval"
 _EVAL_SUMMARY = _EVAL_DIR / "summary.json"
@@ -357,6 +358,15 @@ def extract_map() -> StreamingResponse:
         except Exception as _exc:
             logger.exception("Conflict detection failed: %s", _exc)
 
+        # --- Owners (who makes sure each step happens) ---
+        try:
+            from pipeline.owners import assign_owners  # noqa: PLC0415
+
+            map_data, _owner_stats = assign_owners(map_data)
+            ai_stats["owners_by_model"] = _owner_stats["by_model"]
+        except Exception as _exc:
+            logger.exception("Owner assignment failed: %s", _exc)
+
         # Write extracted_map.json
         try:
             map_data["meta"]["ai_stats"] = ai_stats
@@ -511,3 +521,133 @@ def last_map() -> JSONResponse:
     except FileNotFoundError:
         summary = None
     return JSONResponse(content={"map": map_data, "eval": summary})
+
+
+# ---------------------------------------------------------------------------
+# Progress tracking & insights
+# ---------------------------------------------------------------------------
+
+import re as _re  # noqa: E402
+
+
+@app.post("/api/progress")
+def save_progress(body: dict) -> JSONResponse:
+    """Store a new hire's progress record."""
+    from datetime import UTC, datetime  # noqa: PLC0415,I001
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    # --- Validate hire_id ---
+    hire_id = body.get("hire_id")
+    if not isinstance(hire_id, str) or not (1 <= len(hire_id) <= 64):
+        raise HTTPException(status_code=422, detail="hire_id must be 1-64 chars")
+    if not _re.fullmatch(r"[A-Za-z0-9\-]+", hire_id):
+        raise HTTPException(status_code=422, detail="hire_id may only contain A-Z a-z 0-9 -")
+
+    # --- Validate name ---
+    name = body.get("name")
+    if not isinstance(name, str):
+        raise HTTPException(status_code=422, detail="name is required")
+    name = name.strip()
+    if not (1 <= len(name) <= 60):
+        raise HTTPException(status_code=422, detail="name must be 1-60 chars after trimming")
+
+    # --- Validate role ---
+    role = body.get("role")
+    if not isinstance(role, str) or not role:
+        raise HTTPException(status_code=422, detail="role is required")
+
+    # --- Validate start_date ---
+    start_date = body.get("start_date")
+    if not isinstance(start_date, str) or not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", start_date):
+        raise HTTPException(status_code=422, detail="start_date must be YYYY-MM-DD")
+
+    # --- Validate cal_day ---
+    cal_day = body.get("cal_day")
+    if not isinstance(cal_day, int) or isinstance(cal_day, bool) or not (1 <= cal_day <= 60):
+        raise HTTPException(status_code=422, detail="cal_day must be an integer 1-60")
+
+    # --- Validate done / late lists ---
+    for field in ("done", "late"):
+        val = body.get(field, [])
+        if not isinstance(val, list) or len(val) > 50:
+            raise HTTPException(status_code=422, detail=f"{field} must be a list of max 50 items")
+        for item in val:
+            if not isinstance(item, str):
+                raise HTTPException(status_code=422, detail=f"{field} items must be strings")
+
+    record = {
+        "hire_id": hire_id,
+        "name": name,
+        "role": role,
+        "start_date": start_date,
+        "cal_day": cal_day,
+        "done": body.get("done", []),
+        "late": body.get("late", []),
+        "updated_at": datetime.now(UTC).isoformat(),
+    }
+
+    _PROGRESS.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        existing: dict = json.loads(_PROGRESS.read_text())
+    except FileNotFoundError:
+        existing = {}
+    existing[hire_id] = record
+    tmp = _PROGRESS.with_suffix(".tmp")
+    tmp.write_text(json.dumps(existing))
+    os.replace(tmp, _PROGRESS)
+
+    return JSONResponse(content={"saved": True})
+
+
+@app.get("/api/insights")
+def get_insights() -> JSONResponse:
+    """Return aggregate insights for HR."""
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    import pipeline.insights as insights  # noqa: PLC0415
+
+    try:
+        map_data = json.loads(_PUBLISHED_MAP.read_text())
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="No published map yet")
+
+    try:
+        raw = json.loads(_PROGRESS.read_text())
+        records = list(raw.values())
+    except FileNotFoundError:
+        records = []
+
+    return JSONResponse(content=insights.aggregate(map_data, records))
+
+
+@app.post("/api/insights/summary")
+def insights_summary() -> JSONResponse:
+    """Return aggregate insights plus an LLM summary."""
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    import pipeline.insights as insights  # noqa: PLC0415
+
+    try:
+        map_data = json.loads(_PUBLISHED_MAP.read_text())
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="No published map yet")
+
+    try:
+        raw = json.loads(_PROGRESS.read_text())
+        records = list(raw.values())
+    except FileNotFoundError:
+        records = []
+
+    agg = insights.aggregate(map_data, records)
+    summary_text, summary_note = insights.summarize(agg)
+    return JSONResponse(content={**agg, "summary": summary_text, "summary_note": summary_note})
+
+
+@app.delete("/api/progress")
+def clear_progress() -> JSONResponse:
+    """Clear all progress records (used before demos)."""
+    _PROGRESS.parent.mkdir(parents=True, exist_ok=True)
+    tmp = _PROGRESS.with_suffix(".tmp")
+    tmp.write_text(json.dumps({}))
+    os.replace(tmp, _PROGRESS)
+    return JSONResponse(content={"cleared": True})

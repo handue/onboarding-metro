@@ -13,6 +13,8 @@ export interface ProgressState {
   done: string[]
   /** The new hire's start date ('YYYY-MM-DD'); belongs to the person, so a new map keeps it. */
   startDate: string | null
+  hireId: string
+  hireName: string
 }
 
 export interface ProgressStore extends ProgressState {
@@ -20,6 +22,7 @@ export interface ProgressStore extends ProgressState {
   toggleTask: (stationId: string, index: number, total: number) => void
   completeStation: (stationId: string) => void
   setStartDate: (iso: string) => void
+  setHireName: (name: string) => void
   reset: () => void
 }
 
@@ -30,6 +33,8 @@ export const useProgressStore = create<ProgressStore>()(
       checked: {},
       done: [],
       startDate: null,
+      hireId: crypto.randomUUID(),
+      hireName: '',
 
       syncMap: (map: MapData) => {
         const newKey = map.meta.generated_at
@@ -55,6 +60,8 @@ export const useProgressStore = create<ProgressStore>()(
       },
 
       setStartDate: (iso: string) => set({ startDate: iso }),
+
+      setHireName: (name: string) => set({ hireName: name }),
 
       reset: () => {
         set({ mapKey: null, checked: {}, done: [] })

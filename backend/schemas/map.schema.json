@@ -246,6 +246,10 @@
               "type": "null"
             }
           ]
+        },
+        "owner": {
+          "type": "string",
+          "enum": ["HR", "Manager", "Buddy", "IT"]
         }
       }
     },
@@ -282,6 +286,7 @@
             "near_duplicates":      {"type": ["integer", "null"], "minimum": 0},
             "conflict_candidates":  {"type": ["integer", "null"], "minimum": 0},
             "conflicts_confirmed":  {"type": ["integer", "null"], "minimum": 0},
+            "owners_by_model":      {"type": ["integer", "null"], "minimum": 0},
             "absorbed":             {"type": ["integer", "null"], "minimum": 0},
             "stations":             {"type": ["integer", "null"], "minimum": 0}
           }
