@@ -79,6 +79,25 @@ def aggregate(map_data: dict, records: list[dict]) -> dict:
     }
 
 
+def allowed_numbers(agg: dict) -> set[int]:
+    """Return the set of integers that may legitimately appear in a summary."""
+    stuck = agg.get("stuck", [])
+    hires = agg.get("hires", 0)
+    allowed: set[int] = {hires, 1, 2, 3}
+    for s in stuck:
+        allowed.add(s["late"])
+        allowed.add(s["done"])
+        allowed.add(s["day"])
+        # Numbers in the source text (e.g. "within 24 hours") may be quoted in the fix.
+        allowed.update(int(n) for n in re.findall(r"\b\d+\b", s.get("quote") or ""))
+        if s["page"] is not None:
+            try:
+                allowed.add(int(s["page"]))
+            except (TypeError, ValueError):
+                pass
+    return allowed
+
+
 def summarize(agg: dict, generate_fn=None) -> tuple[str | None, str]:
     """Call the LLM to summarize stuck points.
 
@@ -116,19 +135,7 @@ def summarize(agg: dict, generate_fn=None) -> tuple[str | None, str]:
         "required": ["summary"],
     }
 
-    # Build the allowed set of integers for grounding check.
-    allowed: set[int] = {hires, 1, 2, 3}
-    for s in stuck:
-        allowed.add(s["late"])
-        allowed.add(s["done"])
-        allowed.add(s["day"])
-        # Numbers in the source text (e.g. "within 24 hours") may be quoted in the fix.
-        allowed.update(int(n) for n in re.findall(r"\b\d+\b", s.get("quote") or ""))
-        if s["page"] is not None:
-            try:
-                allowed.add(int(s["page"]))
-            except (TypeError, ValueError):
-                pass
+    allowed = allowed_numbers(agg)
 
     def _try_once() -> str | None:
         try:

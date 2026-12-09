@@ -39,6 +39,8 @@ export default function InsightsCard() {
   const [summarizing, setSummarizing] = useState(false)
   const [summary, setSummary] = useState<string | null | undefined>(undefined)
   const [summaryNote, setSummaryNote] = useState<string | null>(null)
+  const [downloading, setDownloading] = useState(false)
+  const [downloadError, setDownloadError] = useState(false)
 
   const headingId = useId()
 
@@ -97,6 +99,38 @@ export default function InsightsCard() {
       // silent — the section stays without a summary
     } finally {
       setSummarizing(false)
+    }
+  }
+
+  async function handleDownloadPdf() {
+    setDownloading(true)
+    setDownloadError(false)
+    try {
+      const res = await fetch('/api/insights/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ summary: summary ?? null, summary_note: summaryNote }),
+      })
+      if (!res.ok) {
+        setDownloadError(true)
+        return
+      }
+      const disposition = res.headers.get('Content-Disposition') ?? ''
+      const match = disposition.match(/filename="([^"]+)"/)
+      const filename = match ? match[1] : 'onboarding-report.pdf'
+      const url = URL.createObjectURL(await res.blob())
+      const a = document.createElement('a')
+      a.href = url
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      // Revoke a moment later: revoking right after click() can cancel the download in Safari.
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      setDownloadError(true)
+    } finally {
+      setDownloading(false)
     }
   }
 
@@ -252,6 +286,43 @@ export default function InsightsCard() {
                     >
                       {summaryNote}
                     </p>
+                  )}
+
+                  {!IS_DEMO && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={downloading}
+                        onClick={() => void handleDownloadPdf()}
+                        style={{
+                          alignSelf: 'flex-start',
+                          background: 'transparent',
+                          border: '1.5px solid var(--color-ink)',
+                          borderRadius: 'var(--rounded-sm)',
+                          fontFamily: 'var(--font-family)',
+                          fontSize: 'var(--font-size-caption)',
+                          fontWeight: 700,
+                          color: 'var(--color-ink)',
+                          cursor: downloading ? 'default' : 'pointer',
+                          padding: '4px 14px',
+                        }}
+                      >
+                        {downloading ? 'Preparing the PDF…' : 'Download PDF report'}
+                      </button>
+                      {downloadError && (
+                        <p
+                          role="alert"
+                          style={{
+                            fontFamily: 'var(--font-family)',
+                            fontSize: 'var(--font-size-caption)',
+                            color: 'var(--color-ink-secondary)',
+                            margin: 0,
+                          }}
+                        >
+                          Could not make the PDF. Try again.
+                        </p>
+                      )}
+                    </>
                   )}
                 </>
               )}

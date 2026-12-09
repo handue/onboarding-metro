@@ -9,10 +9,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMapStore } from '../store/mapStore'
+import { useAskStore } from '../store/askStore'
 import { useProgressStore } from '../store/progressStore'
 import MapBoard from './MapBoard'
 import StationPanel from './StationPanel'
 import ReviewDock from './ReviewDock'
+import AskPanel from './AskPanel'
+import TrainBuddy from './TrainBuddy'
 import RolePicker from './RolePicker'
 import { computeLayout } from '../layout/computeLayout'
 import { LINE_ORDER, computeMetroLayout, placedLines } from '../layout/metroLayout'
@@ -22,6 +25,8 @@ import type { LineId, MapStation, Role } from '../types/map'
 import { ownerOf } from '../lib/owners'
 import { IS_DEMO } from '../lib/demo'
 import { buildReport, sendProgress } from '../lib/progressSync'
+
+const BUBBLE_MS = 8000
 
 const NO_CURRENT: Partial<Record<LineId, string>> = {}
 
@@ -245,9 +250,46 @@ export default function MapView() {
   // Switching between Admin and New hire starts the dock at its top, so the role picker (or the
   // review summary) is in view instead of wherever the other view was scrolled to.
   const dockRef = useRef<HTMLElement | null>(null)
+  const [askOpenFor, setAskOpenFor] = useState<typeof mode | null>(null)
+  const [askMode, setAskMode] = useState(mode)
+  if (askMode !== mode) {
+    setAskMode(mode)
+    setAskOpenFor(null)
+  }
+  const askOpen = askOpenFor === mode
+  const askButtonRef = useRef<HTMLButtonElement | null>(null)
   useEffect(() => {
     if (dockRef.current) dockRef.current.scrollTop = 0
   }, [mode])
+
+  useEffect(() => {
+    useAskStore.getState().clear()
+  }, [mapData])
+
+  function openAsk() {
+    setAskOpenFor(mode)
+    setBubbleUp(false)
+    if (dockRef.current) dockRef.current.scrollTop = 0
+  }
+
+  // The train pulls in and its speech bubble shows once when the dock first opens (CSS),
+  // tucks away after BUBBLE_MS and stays away. Hover or keyboard focus on the
+  // train brings it back (CSS). A page reload shows it once more.
+  const [bubbleUp, setBubbleUp] = useState(true)
+  const showAskButton = Boolean(mapData) && mode === 'newhire' && !askOpen
+  useEffect(() => {
+    if (!showAskButton || !bubbleUp) return
+    const timer = window.setTimeout(() => setBubbleUp(false), BUBBLE_MS)
+    return () => window.clearTimeout(timer)
+  }, [showAskButton, bubbleUp])
+
+  function closeAsk() {
+    setAskOpenFor(null)
+    requestAnimationFrame(() => {
+      askButtonRef.current?.focus()
+    })
+  }
+
   useEffect(() => {
     const line = followLine.current
     if (!line) return
@@ -325,6 +367,8 @@ export default function MapView() {
         {mode === 'admin' ? (
           /* ---- Admin: ReviewDock ---- */
           <ReviewDock />
+        ) : askOpen ? (
+          <AskPanel onClose={closeAsk} />
         ) : (
           /* ---- New hire: existing dock contents ---- */
           <>
@@ -545,6 +589,26 @@ export default function MapView() {
               >
                 Select a station on the map to see its details.
               </p>
+            )}
+
+            {/* Ask the guides bar */}
+            {mapData && (
+              <div className="ask-bar">
+                <div className={bubbleUp ? 'ask-spot' : 'ask-spot is-tucked'}>
+                  <button
+                    type="button"
+                    className="ask-open"
+                    ref={askButtonRef}
+                    aria-label="Ask the guides"
+                    onClick={openAsk}
+                  >
+                    <span className="ask-label" aria-hidden="true">
+                      Ask the guides
+                    </span>
+                    <TrainBuddy size={64} />
+                  </button>
+                </div>
+              </div>
             )}
           </>
         )}

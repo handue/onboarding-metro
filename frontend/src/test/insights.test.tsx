@@ -238,6 +238,114 @@ describe('InsightsCard', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Could not load progress.')
     })
   })
+
+  it('after summarizing, Download PDF button POSTs correctly and triggers download', async () => {
+    const user = userEvent.setup()
+    const summaryInsights = {
+      ...SAMPLE_INSIGHTS,
+      summary: 'Hires struggle.',
+      summary_note: 'Based on 4.',
+    }
+    const pdfBlob = new Blob(['%PDF'], { type: 'application/pdf' })
+    const mockHeaders = new Map([
+      ['Content-Disposition', 'attachment; filename="onboarding-report-2026-12-08.pdf"'],
+    ])
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, json: async () => SAMPLE_INSIGHTS })
+        .mockResolvedValueOnce({ ok: true, json: async () => summaryInsights })
+        .mockResolvedValueOnce({
+          ok: true,
+          headers: { get: (k: string) => mockHeaders.get(k) ?? null },
+          blob: async () => pdfBlob,
+        }),
+    )
+    const fakeUrl = 'blob:http://localhost/fake-url'
+    vi.stubGlobal('URL', {
+      createObjectURL: vi.fn().mockReturnValue(fakeUrl),
+      revokeObjectURL: vi.fn(),
+    })
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    const { default: InsightsCard } = await import('../components/InsightsCard')
+    render(<InsightsCard />)
+
+    await waitFor(() => {
+      expect(screen.getByText(/From the progress/i)).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: /Summarize with IBM Granite/i }))
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Download PDF report/i })).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: /Download PDF report/i }))
+
+    await waitFor(() => {
+      expect((fetch as ReturnType<typeof vi.fn>).mock.calls[2][0]).toBe('/api/insights/report')
+    })
+    const [, fetchInit] = (fetch as ReturnType<typeof vi.fn>).mock.calls[2] as [string, RequestInit]
+    expect(JSON.parse(fetchInit.body as string)).toEqual({
+      summary: 'Hires struggle.',
+      summary_note: 'Based on 4.',
+    })
+    expect(URL.createObjectURL).toHaveBeenCalledWith(pdfBlob)
+    await waitFor(() => {
+      expect(clickSpy).toHaveBeenCalled()
+    })
+    const anchor = clickSpy.mock.instances[0] as HTMLAnchorElement
+    expect(anchor.download).toBe('onboarding-report-2026-12-08.pdf')
+
+    clickSpy.mockRestore()
+  })
+
+  it('a failed report response shows the error message', async () => {
+    const user = userEvent.setup()
+    const summaryInsights = {
+      ...SAMPLE_INSIGHTS,
+      summary: 'Hires struggle.',
+      summary_note: 'Based on 4.',
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, json: async () => SAMPLE_INSIGHTS })
+        .mockResolvedValueOnce({ ok: true, json: async () => summaryInsights })
+        .mockResolvedValueOnce({ ok: false }),
+    )
+
+    const { default: InsightsCard } = await import('../components/InsightsCard')
+    render(<InsightsCard />)
+
+    await waitFor(() => {
+      expect(screen.getByText(/From the progress/i)).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: /Summarize with IBM Granite/i }))
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Download PDF report/i })).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: /Download PDF report/i }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Could not make the PDF. Try again.')
+    })
+  })
+
+  it('before summarizing, no Download PDF report button', async () => {
+    const { default: InsightsCard } = await import('../components/InsightsCard')
+    render(<InsightsCard />)
+
+    await waitFor(() => {
+      expect(screen.getByText(/From the progress/i)).toBeInTheDocument()
+    })
+
+    expect(screen.queryByRole('button', { name: /Download PDF report/i })).not.toBeInTheDocument()
+  })
 })
 
 // ── progressStore.reset ───────────────────────────────────────────────────────

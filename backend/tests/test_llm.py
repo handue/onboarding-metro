@@ -56,11 +56,20 @@ def test_provider_info_ollama(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_provider_info_watsonx(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LLM_PROVIDER", "watsonx")
+    monkeypatch.delenv("WATSONX_MODEL", raising=False)
     from pipeline import llm
 
     info = llm.provider_info()
     assert info["provider"] == "watsonx"
-    assert info["model"] == "ibm/granite-3-3-8b-instruct"
+    assert info["model"] == "ibm/granite-4-h-small"
+
+
+def test_provider_info_watsonx_model_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_PROVIDER", "watsonx")
+    monkeypatch.setenv("WATSONX_MODEL", "ibm/some-other-granite")
+    from pipeline import llm
+
+    assert llm.provider_info()["model"] == "ibm/some-other-granite"
 
 
 # ---------------------------------------------------------------------------

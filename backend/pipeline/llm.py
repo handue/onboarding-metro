@@ -28,6 +28,8 @@ watsonx:
   WATSONX_API_KEY    required
   WATSONX_PROJECT_ID required
   WATSONX_URL        default ``https://us-south.ml.cloud.ibm.com``
+  WATSONX_MODEL      default ``ibm/granite-4-h-small`` (the Granite chat model watsonx serves
+                     in us-south and eu-de; granite-3-3-8b-instruct has been withdrawn there)
 """
 
 from __future__ import annotations
@@ -56,11 +58,18 @@ def _provider() -> str:
     return os.environ.get("LLM_PROVIDER", "ollama").lower().strip()
 
 
+_WATSONX_DEFAULT_MODEL = "ibm/granite-4-h-small"
+
+
+def _watsonx_model() -> str:
+    return os.environ.get("WATSONX_MODEL") or _WATSONX_DEFAULT_MODEL
+
+
 def provider_info() -> dict[str, str]:
     """Return ``{"provider": ..., "model": ...}`` for the active provider."""
     p = _provider()
     if p == "watsonx":
-        return {"provider": "watsonx", "model": "ibm/granite-3-3-8b-instruct"}
+        return {"provider": "watsonx", "model": _watsonx_model()}
     # Default: ollama
     model = os.environ.get("OLLAMA_MODEL", "granite3.3:8b")
     return {"provider": "ollama", "model": model}
@@ -154,7 +163,7 @@ def _generate_watsonx(
         credentials = Credentials(api_key=api_key, url=url)
         client = APIClient(credentials=credentials)
         model = ModelInference(
-            model_id="ibm/granite-3-3-8b-instruct",
+            model_id=_watsonx_model(),
             api_client=client,
             project_id=project_id,
             params=params,

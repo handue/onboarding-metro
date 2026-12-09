@@ -643,6 +643,69 @@ def insights_summary() -> JSONResponse:
     return JSONResponse(content={**agg, "summary": summary_text, "summary_note": summary_note})
 
 
+@app.post("/api/insights/report")
+def insights_report(body: dict) -> JSONResponse:
+    """Build and return a PDF progress report."""
+    import datetime  # noqa: PLC0415
+
+    from fastapi import HTTPException  # noqa: PLC0415
+    from fastapi.responses import Response  # noqa: PLC0415
+
+    import pipeline.insights as insights  # noqa: PLC0415
+    from pipeline.report import build_pdf  # noqa: PLC0415
+
+    # --- Validate body ---
+    summary = body.get("summary", None)
+    summary_note = body.get("summary_note", None)
+    if summary is not None and not isinstance(summary, str):
+        raise HTTPException(status_code=422, detail="summary must be a string or null")
+    if summary_note is not None and not isinstance(summary_note, str):
+        raise HTTPException(status_code=422, detail="summary_note must be a string or null")
+    if isinstance(summary, str) and len(summary) > 1200:
+        raise HTTPException(status_code=422, detail="summary must be at most 1200 chars")
+    if isinstance(summary_note, str) and len(summary_note) > 300:
+        raise HTTPException(status_code=422, detail="summary_note must be at most 300 chars")
+
+    # --- Load map and progress (same as insights_summary) ---
+    try:
+        map_data = json.loads(_PUBLISHED_MAP.read_text())
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="No published map yet")
+
+    try:
+        raw = json.loads(_PROGRESS.read_text())
+        records = list(raw.values())
+    except FileNotFoundError:
+        records = []
+
+    agg = insights.aggregate(map_data, records)
+
+    # --- Grounding check: drop summary if it contains foreign integers ---
+    if summary is not None:
+        allowed = insights.allowed_numbers(agg)
+        nums = {int(m) for m in _re.findall(r"\b\d+\b", summary)}
+        if not nums.issubset(allowed):
+            summary = None
+            summary_note = "The summary used numbers not in the data, so it was left out."
+
+    today = datetime.date.today()
+    map_title = map_data.get("title", "Onboarding")
+    pdf_bytes = build_pdf(
+        agg,
+        title=map_title,
+        summary=summary,
+        summary_note=summary_note,
+        generated=today,
+    )
+
+    filename = f"onboarding-report-{today.isoformat()}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 @app.delete("/api/progress")
 def clear_progress() -> JSONResponse:
     """Clear all progress records (used before demos)."""
@@ -651,3 +714,25 @@ def clear_progress() -> JSONResponse:
     tmp.write_text(json.dumps({}))
     os.replace(tmp, _PROGRESS)
     return JSONResponse(content={"cleared": True})
+
+
+@app.post("/api/ask")
+def ask_guides(body: dict) -> JSONResponse:
+    """Answer a new hire's question using only the company's own guide passages."""
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    import pipeline.ask as ask  # noqa: PLC0415
+
+    question = body.get("question", "")
+    if isinstance(question, str):
+        question = question.strip()
+    if not isinstance(question, str) or not (3 <= len(question) <= 300):
+        raise HTTPException(status_code=422, detail="question must be 3-300 characters")
+
+    try:
+        map_data = json.loads(_PUBLISHED_MAP.read_text())
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="No published map yet")
+
+    result = ask.answer(question, ask.load_guides(_PARSED_DIR), map_data)
+    return JSONResponse(content=result)

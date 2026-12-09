@@ -18,9 +18,9 @@ Onboarding is not run by HR alone, so Granite also names an **owner** for every 
 
 Built with **IBM Bob** as the primary development tool, **IBM Granite** for document understanding, and **Docling** for PDF parsing.
 
-**Built for the AI Builders Challenge – North America, AI for Business track.** Granite runs locally through Ollama, so a company's onboarding documents never leave its own machines. The same pipeline can also call Granite on IBM watsonx.ai: set `LLM_PROVIDER=watsonx` and add a watsonx.ai API key and project ID. We developed and evaluated on local Ollama; the watsonx.ai path is covered by unit tests with a mocked client.
+**Built for the AI Builders Challenge – North America, AI for Business track.** Granite runs locally through Ollama, so a company's onboarding documents never leave its own machines. The same pipeline can also call Granite on IBM watsonx.ai: set `LLM_PROVIDER=watsonx` and add a watsonx.ai API key and project ID. We developed and evaluated on local Ollama; the watsonx.ai path is covered by unit tests with a mocked client and has not been run with a real watsonx.ai key, because the IBM Cloud sign-up failed with an error on IBM's side during the challenge. It uses IBM's `ibm-watsonx-ai` SDK and calls `ibm/granite-4-h-small` by default (`WATSONX_MODEL`), which watsonx.ai lists in us-south as of December 2026.
 
-**Demo video (3 min):** https://youtu.be/wsgif9D2faI
+**Demo video (3 min):** https://youtu.be/k3g79oWnLiE
 
 **View-only demo:** https://handue.github.io/onboarding-metro/ — the frontend only, with no backend. It opens on the result of a real run on the sample documents, so you can settle the conflicts as HR, publish, and follow the route as a new hire in your browser. The AI pipeline (Docling + IBM Granite) is not hosted there, so uploading and processing documents are turned off; to run the full app with the AI, see [Run it](#run-it). Progress in the demo is kept only in your browser.
 
@@ -128,7 +128,7 @@ Edit `.env` to pick the provider:
 | Provider | Settings |
 |---|---|
 | Ollama (default) | `LLM_PROVIDER=ollama`, `OLLAMA_MODEL=granite3.3:8b` |
-| watsonx.ai | `LLM_PROVIDER=watsonx`, plus `WATSONX_API_KEY`, `WATSONX_PROJECT_ID` and `WATSONX_URL` |
+| watsonx.ai | `LLM_PROVIDER=watsonx`, plus `WATSONX_API_KEY`, `WATSONX_PROJECT_ID` and `WATSONX_URL`; `WATSONX_MODEL` defaults to `ibm/granite-4-h-small` |
 
 Never commit a `.env` file with real credentials.
 
