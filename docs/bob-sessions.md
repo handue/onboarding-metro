@@ -13,10 +13,10 @@ Below are eleven real sessions, one per major feature, in the order they were bu
 | 5 | 2026-11-25 | A stricter quote rule in the Granite prompt | All 13 tests pass. | 14.3s |
 | 6 | 2026-12-03 | An owner for every station | All 42 tests pass. | 3m 9s |
 | 7 | 2026-12-03 | Where new hires get stuck, with a Granite summary | 31 tests pass, ruff clean. | 1m 30s |
-| 8 | 2026-12-08 | Ask the guides: the backend that answers only from the guides | 27 tests pass; stopped at its cost limit while fixing line lengths. | 2m 21s |
+| 8 | 2026-12-08 | Ask the guides: the backend that answers only from the guides | Bob built it; 27 tests pass. Small line-length fixes done by hand. | 2m 21s |
 | 9 | 2026-12-08 | Ask the guides: the chat panel and the train character | All 14 tests pass and no TypeScript errors. | 1m 58s |
 | 10 | 2026-12-08 | Ask the guides says so when two guides disagree | Tests pass, ruff clean. | 1m 17s |
-| 11 | 2026-12-08 | The PDF report for HR | Stopped at its cost limit with its tests passing; one lint fix left. | 1m 53s |
+| 11 | 2026-12-08 | The PDF report for HR | Bob built it; the report tests pass. One small lint fix done by hand. | 1m 53s |
 
 ## 1. Conflict detection: rules find candidates, Granite confirms
 
@@ -84,7 +84,7 @@ Saves each new hire's progress and shows HR the steps where new hires fall behin
 ## 8. Ask the guides: the backend
 
 **Task given to Bob:** "Ask the guides" backend: a new hire asks a question, Granite answers only from the company's own guides, with the source page  
-**Result:** 27 tests pass. The run stopped at its cost limit while fixing long lines; we finished the line lengths. 2m 21s, 30 tool calls.
+**Result:** Bob built the backend and its tests; 27 tests pass. The run reached its cost limit at the very end, so a few long lines were wrapped by hand. 2m 21s, 30 tool calls.
 
 Bob wrote `pipeline/ask.py` (loading the guides, splitting them into passages, retrieval, HR decisions, the station the question is about) and `POST /api/ask`, with tests. Later Bob tasks (52 to 55) tightened retrieval and grounding after a live sweep of 30 questions.
 
@@ -111,7 +111,7 @@ When an answer's amount differs from another guide's sentence on the same topic,
 ## 11. The PDF report for HR
 
 **Task given to Bob:** HR can download the stuck-steps summary as a real PDF report (backend only)  
-**Result:** The report tests pass; the run stopped at its cost limit with one lint fix left, which we made. 1m 53s, 21 tool calls.
+**Result:** Bob built the report, the endpoint and the tests; the report tests pass. The run reached its cost limit at the very end, so one small lint fix was done by hand. 1m 53s, 21 tool calls.
 
 `pipeline/report.py` builds a US Letter PDF with fpdf2: the Granite summary (only if every number in it matches the data), where new hires get stuck, who follows up, and what the guides say. Bob looked up fpdf2's table API when its first try failed and fixed it. A follow-up Bob task (58) added the Download PDF report button.
 
