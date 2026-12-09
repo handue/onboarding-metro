@@ -324,6 +324,40 @@ export default function InsightsCard() {
                       )}
                     </>
                   )}
+
+                  {IS_DEMO && (
+                    <>
+                      <a
+                        href={demoUrl('sample-report.pdf')}
+                        download="onboarding-report-sample.pdf"
+                        style={{
+                          alignSelf: 'flex-start',
+                          background: 'transparent',
+                          border: '1.5px solid var(--color-ink)',
+                          borderRadius: 'var(--rounded-sm)',
+                          fontFamily: 'var(--font-family)',
+                          fontSize: 'var(--font-size-caption)',
+                          fontWeight: 700,
+                          color: 'var(--color-ink)',
+                          textDecoration: 'none',
+                          padding: '4px 14px',
+                        }}
+                      >
+                        Download sample PDF report
+                      </a>
+                      <p
+                        style={{
+                          fontFamily: 'var(--font-family)',
+                          fontSize: 'var(--font-size-caption)',
+                          color: 'var(--color-ink-secondary)',
+                          margin: 0,
+                        }}
+                      >
+                        View-only demo: this report was saved from the same test run. The full app
+                        builds a new one from live progress.
+                      </p>
+                    </>
+                  )}
                 </>
               )}
             </>

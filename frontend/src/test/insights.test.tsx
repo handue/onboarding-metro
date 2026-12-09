@@ -367,3 +367,40 @@ describe('progressStore.reset()', () => {
     expect(state.mapKey).toBeNull()
   })
 })
+
+describe('InsightsCard in the view-only demo', () => {
+  afterEach(() => {
+    vi.doUnmock('../lib/demo')
+    vi.resetModules()
+    vi.unstubAllGlobals()
+  })
+
+  it('with the saved summary, offers the saved sample PDF instead of the live report', async () => {
+    vi.resetModules()
+    vi.doMock('../lib/demo', () => ({
+      IS_DEMO: true,
+      demoUrl: (path: string) => '/onboarding-metro/demo/' + path,
+    }))
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        hires: 3,
+        stuck: [],
+        owners: {},
+        summary: 'Three new hires are late on VPN.',
+        summary_note: 'Saved from a test run.',
+      }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const { default: InsightsCard } = await import('../components/InsightsCard')
+    render(<InsightsCard />)
+
+    expect(await screen.findByText('Three new hires are late on VPN.')).toBeInTheDocument()
+    const link = await screen.findByRole('link', { name: /Download sample PDF report/i })
+    expect(link).toHaveAttribute('href', '/onboarding-metro/demo/sample-report.pdf')
+    expect(link).toHaveAttribute('download')
+    expect(screen.getByText(/View-only demo/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Download PDF report/i })).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
