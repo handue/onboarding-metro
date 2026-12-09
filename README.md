@@ -30,13 +30,15 @@ Built with **IBM Bob** as the primary development tool, **IBM Granite** for docu
 
 | Who | What they see |
 |---|---|
-| **HR / Admin** | Upload the company's PDFs (or use the samples) → watch Docling parse and Granite extract each document live → review a proposed route: conflicts side by side with both quotes, items the AI is unsure about, who owns each step, and what the AI did → publish. After publishing, see where new hires get stuck and ask Granite for a summary. |
+| **HR / Admin** | Upload the company's PDFs (or use the samples) → watch Docling parse and Granite extract each document live → review a proposed route: conflicts side by side with both quotes, items the AI is unsure about, who owns each step, and what the AI did → publish. After publishing, see where new hires get stuck, ask Granite for a summary, and download it as a PDF report. |
 | **Hiring manager / buddy** | Choose "Reviewing as" to see only the steps they own; the rest of the map is dimmed. |
-| **New hire** | Enter a name, pick a role (Engineer, Designer or Sales) and a start date → follow the route day by day, one train per line; late stops are flagged. Each station lists its tasks, its owner, and the quote, document and page each one came from, with a **View original** link that opens the PDF at that page. **Add to calendar** exports the route as an .ics file. Progress is saved and reported to HR. |
+| **New hire** | Enter a name, pick a role (Engineer, Designer or Sales) and a start date → follow the route day by day, one train per line; late stops are flagged. Each station lists its tasks, its owner, and the quote, document and page each one came from, with a **View original** link that opens the PDF at that page. **Add to calendar** exports the route as an .ics file. Stuck on a step? Tap the train and **Ask the guides**: Granite answers only from the published guides, with the source page. Progress is saved and reported to HR. |
 
 | HR settles a conflict | The new hire follows the route |
 |---|---|
 | ![Two guides disagree on the 2FA deadline; both quotes side by side with View original](docs/screenshots/conflict.png) | ![Engineer route: one train per line on its next stop, a Day 2 stop waiting, HR's decision, and the tasks to tick off](docs/screenshots/new-hire.png) |
+
+![Ask the guides: the two-factor deadline answered from IT_Setup_Guide.pdf, page 1, with the quote, HR confirmed and View original](docs/screenshots/chat.png)
 
 The upload screen with the five sample guides: [docs/screenshots/upload.png](docs/screenshots/upload.png).
 
@@ -50,7 +52,9 @@ The upload screen with the five sample guides: [docs/screenshots/upload.png](doc
 6. **Assign owners.** Granite reads each station and names who makes sure it happens (HR, IT, hiring manager or buddy), giving a reason first; a keyword rule is the fallback when the model cannot be reached.
 7. **Build the map.** Stations are ranked (tasks found in several documents first, then role-specific, unflagged, larger and earlier ones) and the top 20 are placed on a fixed, hand-designed line geometry. Lower-ranked tasks are folded into the most related station instead of being dropped.
 
-After publishing, **insights** count, for each step, how many new hires are past its day without finishing it. Granite turns the top steps into a two- or three-sentence note for HR; code checks that every number in the note appears in the data (or in the cited source), and hides the note otherwise.
+After publishing, **insights** count, for each step, how many new hires are past its day without finishing it. Granite turns the top steps into a two- or three-sentence note for HR; code checks that every number in the note appears in the data (or in the cited source), and hides the note otherwise. HR can download the note and the stuck steps as a PDF report (fpdf2); the same number check runs before the note is printed.
+
+**Ask the guides.** A new hire's question is matched to the most relevant passages of the published guides (word overlap with stems and a few synonyms). Granite answers only from those passages, in at most three sentences, and names the passage it used. Code then checks the answer: the quote must be on the cited page, and unless the answer nearly copies the page, a second Granite call checks that the page supports it. Where HR settled a conflict, the answer uses HR's choice; where two guides still differ on an amount, the answer says so and points to HR. If no passage supports an answer, the app says it couldn't find it in the guides instead of guessing.
 
 Every number on the screen comes from this pipeline. If the model cannot be reached, the app shows a prebuilt sample map and labels it as sample data.
 
@@ -97,7 +101,7 @@ This is a working proof of concept. For a real deployment we would change:
 | Published map stored as a JSON file, uploaded PDFs as files on the server | PostgreSQL or Db2, one schema per company |
 | New-hire progress in the browser, reported to a JSON file on the server; a new hire is identified by the name they type | Progress stored per employee in the database, linked to their company account |
 | One admin, no login; a header switch between Admin and New hire views | Company SSO (SAML / OIDC), with separate roles for HR and employees |
-| Granite through local Ollama on one machine | Granite on the company's own GPU servers, so documents never leave the company |
+| Granite through local Ollama on one machine | Granite on the company's own GPU servers, so documents never leave the company, or on IBM watsonx.ai |
 | Re-run the whole set when documents change | Re-extract only the changed document and show a diff of the route |
 
 The pipeline, the schemas and the review flow stay as they are.
@@ -151,9 +155,9 @@ On the first screen, choose **Use sample documents** or **Upload your PDFs** (up
 ## Tests
 
 ```bash
-backend/.venv/bin/pytest backend/          # 230 tests
+backend/.venv/bin/pytest backend/          # 321 tests
 backend/.venv/bin/ruff check backend/
-(cd frontend && npx vitest run)            # 132 tests
+(cd frontend && npx vitest run)            # 160 tests
 (cd frontend && npm run lint && npm run build)
 ```
 
@@ -182,4 +186,4 @@ docs/screenshots/      screenshots used in this README
 
 ## How it was built
 
-Onboarding Metro was built with **IBM Bob** (Bob Shell) as the primary development tool. The work was split into small, scoped tasks: one feature, a short list of files, and an exact test command to run. Bob wrote the pipeline, the API, the evaluation and the app's core components, and ran each task's tests before reporting back. Each result was reviewed, run against the real documents, and fed back to Bob as the next fix. More detail: [docs/built-with-ibm-bob.md](docs/built-with-ibm-bob.md), and excerpts of seven real Bob sessions in [docs/bob-sessions.md](docs/bob-sessions.md).
+Onboarding Metro was built with **IBM Bob** (Bob Shell) as the primary development tool. The work was split into small, scoped tasks: one feature, a short list of files, and an exact test command to run. Bob wrote the pipeline, the API, the evaluation, the Ask the guides chat, the PDF report and the app's core components, and ran each task's tests before reporting back. Each result was reviewed, run against the real documents, and fed back to Bob as the next fix. More detail: [docs/built-with-ibm-bob.md](docs/built-with-ibm-bob.md), and excerpts of eleven real Bob sessions in [docs/bob-sessions.md](docs/bob-sessions.md).

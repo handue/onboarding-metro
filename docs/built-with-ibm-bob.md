@@ -1,6 +1,6 @@
 # How Onboarding Metro was built with IBM Bob
 
-IBM Bob (Bob Shell) was the primary development tool for Onboarding Metro. Bob wrote the code: the document pipeline, the API, the evaluation, the metro map and the review and new-hire screens, together with the tests for each of them.
+IBM Bob (Bob Shell) was the primary development tool for Onboarding Metro. Bob wrote the code: the document pipeline, the API, the evaluation, the metro map, the review and new-hire screens, the Ask the guides chat and the PDF report, together with the tests for each of them.
 
 ## How we worked with Bob
 
@@ -11,7 +11,7 @@ Every change went through the same short loop.
 3. **Run it for real.** The result was run against the real sample documents with IBM Granite, and checked on the screen.
 4. **Feed back.** Anything that was off became the next small task for Bob.
 
-Small tasks kept each change easy to check and kept Bob's runs short and focused. Over the project this loop ran more than 40 times.
+Small tasks kept each change easy to check and kept Bob's runs short and focused. Over the project this loop ran about 60 times.
 
 ## What Bob built
 
@@ -29,6 +29,8 @@ Small tasks kept each change easy to check and kept Bob's runs short and focused
 | **HR review** | Conflicts side by side with both quotes, items to check, owner review by HR, manager or buddy, and publishing. |
 | **New-hire route** | Day-by-day stops, one train per line, late stops, the "Up next" tag, sources with a View original link, and calendar export. |
 | **Insights** | "Where new hires get stuck" for HR, with a short IBM Granite summary that may only use numbers from the data. |
+| **Ask the guides** | The chat for new hires: retrieval over the published guides, a Granite answer from those passages only, the quote and page checks, HR's decisions on conflicts, a note when guides disagree, and the panel with the train character. |
+| **PDF report** | The HR report built with fpdf2 (summary, stuck steps, who follows up, what the guides say) and the Download PDF report button. |
 | **View-only demo** | The frontend-only build for GitHub Pages. |
 
 ## Examples of the loop
@@ -43,4 +45,4 @@ Bob ran each task's tests before reporting back. The project has backend tests (
 
 ## Session excerpts
 
-Seven real Bob Shell sessions, one per major feature, with an excerpt of each log: [bob-sessions.md](bob-sessions.md).
+Eleven real Bob Shell sessions, one per major feature, with an excerpt of each log: [bob-sessions.md](bob-sessions.md).
