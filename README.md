@@ -1,5 +1,7 @@
 # Onboarding Metro
 
+*Built for the AI Builders Challenge – North America (sponsored by IBM SkillsBuild), AI for Business track.*
+
 **Upload your company's onboarding guides. Get a step-by-step route of what a new hire needs to do, in order, and help following it.**
 
 ![The route Granite proposed from five sample guides, with the "What the AI did" card](docs/screenshots/admin-review.png)
